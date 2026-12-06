@@ -1,0 +1,108 @@
+# Nick Williams — flagship portfolio (v2)
+
+A motion-rich second take on the portfolio: dark-first, a WebGL hero, a bento
+grid of tools, a command palette (Ctrl/Cmd+K) and a Markdown blog. Plain
+HTML/CSS/JS with no framework and no dependencies. The only build step is a
+small Node script that turns `posts/*.md` into pages, and GitHub Actions runs
+it on every push.
+
+The original site is still live at
+[nick-williams-portfolio](https://github.com/RNDnick/nick-williams-portfolio).
+The tool cards here link to the tools hosted there (and to SafeCouple and
+SubsPaid), so nothing is duplicated.
+
+## What's in it
+
+| Feature | How |
+| --- | --- |
+| Hero background | `js/shader.js`: a WebGL2 fragment shader (domain-warped noise drawn as contour lines, light pulses travelling along them, a ripple under the cursor). Pauses off-screen, caps pixel count, falls back to a CSS pattern without WebGL2. |
+| Command palette | `js/palette.js` on the native `<dialog>`. Ctrl/Cmd+K or `/`. Fed by `data/commands.json`; the build appends every blog post. |
+| Theme | Dark by default, light via the toggle (remembered). Colours are `light-dark()` tokens at the top of `css/style.css`, and the shader re-reads them. |
+| Motion | Word-by-word headline, text scramble, count-up stats, scroll-reveals, 3D card tilt with cursor spotlight, magnetic buttons, a rotating `@property` border on the main buttons, scroll-driven progress bar and timeline, cross-page view transitions. |
+| Layout | Container queries (wide cards lay out sideways by their own width), `:has()` to dim neighbouring cards, flex-wrap on tablet so a lone card fills its row. |
+| Accessibility | Skip link, focus styles, `prefers-reduced-motion` turns all of the above off (the shader draws one still frame), keyboard-operable palette. |
+
+## Structure
+
+```
+index.html                  Homepage (edit directly)
+css/style.css               All styling; design tokens at the top
+js/main.js                  Theme, reveals, tilt, counters, etc.
+js/shader.js                Hero WebGL shader
+js/palette.js               Command palette
+data/commands.json          Palette entries (tools, sections); posts are added by the build
+assets/images/screens/      Tool screenshots on the cards
+assets/images/og.png        Social share image (scripts/og.html is its source)
+posts/*.md                  Blog posts
+scripts/build.js            Builds posts + shared header/footer into dist/
+scripts/templates/          Blog page templates, plus partials/header.html and footer.html
+serve.ps1                   Tiny local web server for previewing
+.github/workflows/          Build + deploy to GitHub Pages
+```
+
+## Adding a blog post
+
+Add one Markdown file to `posts/`, commit and push. It's the same format as the
+other site:
+
+```markdown
+---
+title: My new post
+date: 2026-04-01
+category: Build log
+readTime: 4
+excerpt: One sentence that shows on the cards.
+---
+
+Body text in Markdown.
+```
+
+The build adds it to the blog, the homepage's latest three, the sitemap and the
+command palette.
+
+## Adding or changing a tool
+
+Copy an existing `.cell` in `index.html` and set its width with a span class:
+`s4` (a third), `s5`, `s6` (half), `s7`, `s8` (two thirds) or `s12` (full width;
+shown sideways). Chapters are `.chapter` blocks coloured by `g-it`, `g-road`,
+`g-biz` (a single cell can take `g-side`). Add the tool to `data/commands.json` so
+it shows up in the palette, and refresh its screenshot (below).
+
+## Header and footer
+
+They live once in `scripts/templates/partials/`. `index.html` carries a copy
+between the `HEADER_START/END` and `FOOTER_START/END` comments so it previews
+without a build; the build refreshes those copies from the partials. Edit the
+partials, not the copies.
+
+## Screenshots
+
+The images in `assets/images/screens/` were captured from the live tools. To
+refresh them, run `scripts/capture-screenshots.ps1` in the original portfolio
+repo and copy the PNGs across.
+
+## Local preview
+
+```powershell
+powershell -ExecutionPolicy Bypass -File serve.ps1
+```
+
+Then open http://localhost:8952. This shows the homepage; the generated blog pages
+only exist after a build (`node scripts/build.js` if you have Node, or just push and
+let GitHub Actions do it).
+
+## Before you share it widely
+
+- [ ] Real LinkedIn and X URLs in `scripts/templates/partials/footer.html` (and the
+      copy in `index.html`)
+- [ ] A real email in place of `hello@example.com` (partials, `index.html`,
+      `data/commands.json`)
+- [ ] `assets/cv/nick-williams-cv.pdf` (see `assets/cv/README.md`)
+- [ ] A profile photo to replace the placeholder in the About section
+- [ ] If you get a custom domain: update `SITE_URL` in `scripts/build.js` and the
+      canonical/OG URLs in `index.html`, and add a `CNAME` file
+
+## Deployment
+
+GitHub Pages via Actions (`.github/workflows/deploy.yml`) builds with
+`node scripts/build.js` and publishes `dist/` on every push to `main`.

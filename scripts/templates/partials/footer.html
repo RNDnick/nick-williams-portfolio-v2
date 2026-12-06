@@ -1,0 +1,27 @@
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p>© <span data-year>2026</span> Nick Williams. Built with Claude Code.</p>
+    <ul class="footer-links">
+      <!-- TODO: add the real LinkedIn and X profile URLs -->
+      <li><a href="#">LinkedIn</a></li>
+      <li><a href="#">X</a></li>
+      <li><a href="https://github.com/RNDnick">GitHub</a></li>
+      <li><a href="mailto:hello@example.com">Email</a></li>
+    </ul>
+    <p class="hint">Tip: press <kbd data-kbd>Ctrl K</kbd> to jump anywhere</p>
+  </div>
+</footer>
+
+<dialog class="palette" id="palette" aria-label="Jump to">
+  <div class="pal-box">
+    <div class="pal-input">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="pal-q" type="text" placeholder="Jump to a tool, post or section…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list">
+      <kbd>Esc</kbd>
+    </div>
+    <ul id="pal-list" role="listbox" aria-label="Results"></ul>
+    <div class="pal-foot"><span>↑↓ navigate</span><span>↵ open</span><span>esc close</span></div>
+  </div>
+</dialog>
+
+<script type="module" src="{{ROOT}}js/main.js"></script>

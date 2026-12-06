@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OG image source (1200x630)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  .og { position: relative; width: 1200px; height: 630px; padding: 64px 72px; display: flex; flex-direction: column; justify-content: space-between; isolation: isolate; }
+  .og .hero-canvas { position: absolute; inset: 0; z-index: -1; }
+  .og h1 { font-size: 92px; line-height: .94; max-width: 11ch; }
+  .og .brand { display: flex; align-items: center; justify-content: space-between; font: 500 22px var(--font-mono); letter-spacing: .04em; color: var(--text-2); }
+  .og .brand strong { color: var(--text); font: 600 28px var(--font-head); letter-spacing: -.02em; display: flex; align-items: center; gap: 14px; }
+  .og .mark { width: 44px; height: 44px; font-size: 17px; border-radius: 12px; }
+</style>
+</head>
+<body>
+<section class="og">
+  <canvas class="hero-canvas"></canvas>
+  <div class="brand"><strong><span class="mark">NW</span>Nick Williams</strong><span>IT Ops Manager · LGV Driver · Fixer</span></div>
+  <h1>I build <span style="color: var(--accent)">tools</span> for the problems I've <span style="color: transparent; -webkit-text-stroke: 2px var(--text)">actually had.</span></h1>
+</section>
+<script type="module">
+  import { initHeroShader } from "../js/shader.js";
+  initHeroShader(document.querySelector(".hero-canvas"), { reduceMotion: true });
+</script>
+</body>
+</html>

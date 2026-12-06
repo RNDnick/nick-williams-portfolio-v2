@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nick Williams — IT Ops Manager, LGV driver, tool builder</title>
+<meta name="description" content="Tools built from 14 years in IT operations and life as an LGV driver — plus the story of building them, one evening at a time.">
+<meta name="theme-color" content="#08090B">
+
+<!-- TODO: swap for your custom domain once you have one (also SITE_URL in scripts/build.js) -->
+<link rel="canonical" href="https://rndnick.github.io/nick-williams-portfolio-v2/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nick Williams">
+<meta property="og:title" content="Nick Williams — tools built from IT Ops and life on the road">
+<meta property="og:description" content="Tools built from 14 years in IT operations and life as an LGV driver — plus the story of building them, one evening at a time.">
+<meta property="og:url" content="https://rndnick.github.io/nick-williams-portfolio-v2/">
+<meta property="og:image" content="https://rndnick.github.io/nick-williams-portfolio-v2/assets/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Nick Williams — tools built from IT Ops and life on the road">
+<meta name="twitter:description" content="Tools built from 14 years in IT operations and life as an LGV driver — plus the story of building them, one evening at a time.">
+<meta name="twitter:image" content="https://rndnick.github.io/nick-williams-portfolio-v2/assets/images/og.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Nick Williams",
+  "jobTitle": "LGV Driver & Tool Builder",
+  "description": "Ex-IT Operations Manager, now an LGV driver, building tools that solve problems from both careers.",
+  "url": "https://rndnick.github.io/nick-williams-portfolio-v2/",
+  "knowsAbout": ["IT Operations", "Network Support", "Fleet Compliance", "Product Thinking"],
+  "sameAs": ["https://github.com/RNDnick"]
+}
+</script>
+</head>
+<body>
+
+<!-- HEADER_START: injected by scripts/build.js from scripts/templates/partials/header.html -->
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="nav">
+  <a class="nav-brand" href="./" aria-label="Nick Williams, home">
+    <span class="mark" aria-hidden="true">NW</span>
+    <span class="nav-name">Nick Williams</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="./#work">Work</a>
+    <a href="./blog/">Blog</a>
+    <a href="./#about">About</a>
+  </nav>
+  <div class="nav-tools">
+    <button class="icon-btn kbd-btn" type="button" data-open-palette aria-label="Jump to a tool, post or section">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="label">Jump to</span>
+      <kbd data-kbd>Ctrl K</kbd>
+    </button>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <!-- TODO: point at a real inbox -->
+    <a class="btn btn-sm btn-primary" href="mailto:hello@example.com">Get in touch</a>
+  </div>
+</header>
+<!-- HEADER_END -->
+
+<main id="main">
+
+  <section class="hero">
+    <canvas class="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-fallback" aria-hidden="true" hidden></div>
+    <div class="wrap hero-inner">
+      <p class="pill"><span class="dot"></span><span data-scramble>IT Ops Manager · LGV Driver · Fixer</span></p>
+      <h1 data-split>I build <span class="hl">tools</span> for the problems I've <span class="ol">actually had.</span></h1>
+      <div class="hero-bottom">
+        <div>
+          <p class="lede">14 years managing IT operations, now driving HGVs. Two very different jobs, the same instinct — when something's annoying and nobody's fixed it, I build the tool myself. This is where I post those tools, and how I made them.</p>
+          <div class="actions">
+            <a class="btn btn-primary btn-glow" href="#work" data-magnetic>See the tools <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn-ghost" href="#about" data-magnetic>About me</a>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="num" data-count="14">14</div><div class="lbl">Years in IT Ops</div></div>
+          <div class="stat"><div class="num" data-count="11">11</div><div class="lbl">Tools built &amp; live</div></div>
+          <div class="stat"><div class="num" data-count="2">2</div><div class="lbl">Careers, one habit</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span class="mq-item" style="--c:var(--it)">Subnet &amp; CIDR Calculator</span>
+      <span class="mq-item" style="--c:var(--it)">Password Policy Generator</span>
+      <span class="mq-item" style="--c:var(--it)">IT Asset Tracker</span>
+      <span class="mq-item" style="--c:var(--it)">IT Service Desk</span>
+      <span class="mq-item" style="--c:var(--road)">Trailer Coupling Checklist</span>
+      <span class="mq-item" style="--c:var(--road)">Tachograph Break Calculator</span>
+      <span class="mq-item" style="--c:var(--road)">Working Time Directive Calculator</span>
+      <span class="mq-item" style="--c:var(--biz)">Tradesman CRM</span>
+      <span class="mq-item" style="--c:var(--biz)">Job Quote Calculator</span>
+      <span class="mq-item" style="--c:var(--biz)">Self-Employed Tax Estimator</span>
+      <span class="mq-item" style="--c:var(--side)">SubsPaid</span>
+    </div>
+  </div>
+
+  <section class="section" id="work">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Work</span>
+        <h2>Eleven tools, all live.</h2>
+        <p>Every one of these started as something annoying that nobody had fixed. Click through — they all run in your browser.</p>
+      </div>
+
+      <div class="chapter g-it">
+        <div class="chapter-head reveal">
+          <span class="chap-num">01</span>
+          <div><h3>Tools I wish someone had built for me</h3><p>From my IT Ops years</p></div>
+        </div>
+        <div class="bento">
+          <div class="cell s4  reveal" style="--d:0">
+            <a class="card" href="https://rndnick.github.io/nick-williams-portfolio/tools/subnet-calculator/">
+              <div class="card-media"><img src="assets/images/screens/subnet-calculator.png" alt="Screenshot of the Subnet &amp; CIDR Calculator" width="1100" height="720" loading="lazy"></div>
+              <div class="card-body">
+                <span class="tag">IT Ops</span>
+                <h3>Subnet &amp; CIDR Calculator</h3>
+                <p>Host ranges, broadcast addresses and usable IPs, worked out instantly.</p>
+                <span class="cta">Try it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+              </div>
+            </a>
+          </div>
+          <div class="cell s4  reveal" style="--d:1">
+            <a class="card" href="https://rndnick.github.io/nick-williams-portfolio/tools/password-policy-generator/">
+              <div class="card-media"><img src="assets/images/screens/password-policy-generator.png" alt="Screenshot of the Password Policy Generator" width="1100" height="720" loading="lazy"></div>
+              <div class="card-body">
+                <span class="tag">IT Ops</span>
+                <h3>Password Policy Generator</h3>
+                <p>A clear, compliant policy to hand to staff — ready in under a minute.</p>
+                <span class="cta">Try it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+              </div>
+            </a>
+          </div>
+          <div class="cell s4  reveal" style="--d:2">
+            <a class="card" href="https://rndnick.github.io/nick-williams-portfolio/tools/asset-tracker/">
+              <div class="card-media"><img src="assets/images/screens/asset-tracker.png" alt="Screenshot of the IT Asset Tracker" width="1100" height="720" loading="lazy"></div>
+              <div class="card-body">
+                <span class="tag">IT Ops</span>
+                <h3>IT Asset Tracker</h3>
+                <p>A no-budget warranty and asset log for teams too small for proper tooling.</p>
+                <span class="cta">Try it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+              </div>
+            </a>
+          </div>
+          <div class="cell s12  reveal" style="--d:0">
+            <a class="card" href="https://rndnick.github.io/nick-williams-portfolio/tools/it-helpdesk/">
+              <div class="card-media"><img src="assets/images/screens/it-helpdesk.png" alt="Screenshot of the DeskFlow IT service desk dashboard" width="1100" height="720" loading="lazy"></div>
+              <div class="card-body">
+                <span class="tag">IT Ops · Live demo</span>
+                <h3>IT Service Desk</h3>
+                <p>Ticketing with SLA clocks and a team board — for teams that have outgrown a shared inbox.</p>
+                <span class="cta">See it in action <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter g-road">
+        <div class="chapter-head reveal">
+          <span class="chap-num">02</span>
+          <div><h3>Tools I actually use on shift</h3><p>From life on the road</p></div>
+        </div>
+        <div class="bento">
+          <div class="cell s4  reveal" style="--d:0">
+            <a class="card" href="https://safecouple.app">
+              <div class="card-media"><img src="assets/images/screens/trailer-checklist.png" alt="Screenshot of the SafeCouple trailer coupling checklist" width="1100" height="720" loading="lazy"></div>
+              <div class="card-body">
+                <span class="tag">On the road</span>
+                <h3>Trailer Coupling Checklist</h3>
+                <p>Timestamped photo evidence for every BLACK step — brakes to kingpin.</p>
+                <span class="cta">Try it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+              </div>
+            </a>
+          </div>
+          <div class="cell s4  reveal" style="--d:1">
+            <a class="card" href="https://rndnick.github.io/nick-williams-portfolio/tools/tachograph-calculator/">
+              <div class="card-media"><img src="assets/images/screens/tachograph-calculator.png" alt="Screenshot of the Tachograph Break Calculator" width="1100" height="720" loading="lazy"></div>
+              <div class="card-body">
+                <span class="tag">On the road</span>
+                <h3>Tachograph Break Calculator</h3>
+                <p>Know exactly when your next legal break is due, before you're asking.</p>
+                <span class="cta">Try it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+              </div>
+            </a>
+          </div>
+          <div class="cell s4  reveal" style="--d:2">
+            <a class="card" href="https://rndnick.github.io/nick-williams-portfolio/tools/wtd-calculator/">
+              <div class="card-media"><img src="assets/images/screens/wtd-calculator.png" alt="Screenshot of the Working Time Directive Calculator" width="1100" height="720" loading="lazy"></div>
+              <div class="card-body">
+                <span class="tag">On the road</span>
+                <h3>Working Time Directive Calculator</h3>
+                <p>Check your hours against the WTD rules without digging through the regs.</p>
+                <span class="cta">Try it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter g-biz">
+        <div class="chapter-head reveal">
+          <span class="chap-num">03</span>
+          <div><h3>Where the two worlds meet</h3><p>Building the business now</p></div>
+        </div>
+        <div class="bento">
+          <div class="cell s8  reveal" style="--d:0">
+            <a class="card" href="https://rndnick.github.io/nick-williams-portfolio/tools/tradesman-crm/">
+              <div class="card-media"><img src="assets/images/screens/tradesman-crm.png" alt="Screenshot of the TradeFlow CRM dashboard" width="1100" height="720" loading="lazy"></div>
+              <div class="card-body">
+                <span class="tag">Business · Live demo</span>
+                <h3>Tradesman CRM</h3>
+                <p>A bespoke CRM built to order for sole traders — a fraction of what off-the-shelf platforms cost.</p>
+                <span class="cta">See it in action <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+              </div>
+            </a>
+          </div>
+          <div class="cell s4  reveal" style="--d:1">
+            <a class="card" href="https://rndnick.github.io/nick-williams-portfolio/tools/job-quote-calculator/">
+              <div class="card-media"><img src="assets/images/screens/job-quote-calculator.png" alt="Screenshot of the Job Quote Calculator" width="1100" height="720" loading="lazy"></div>
+              <div class="card-body">
+                <span class="tag">Business</span>
+                <h3>Job Quote Calculator</h3>
+                <p>Fast, consistent quotes for one-off jobs — materials, time and margin.</p>
+                <span class="cta">Try it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+              </div>
+            </a>
+          </div>
+          <div class="cell s4  reveal" style="--d:0">
+            <a class="card" href="https://rndnick.github.io/nick-williams-portfolio/tools/tax-estimator/">
+              <div class="card-media"><img src="assets/images/screens/tax-estimator.png" alt="Screenshot of the Self-Employed Tax Estimator" width="1100" height="720" loading="lazy"></div>
+              <div class="card-body">
+                <span class="tag">Business</span>
+                <h3>Self-Employed Tax Estimator</h3>
+                <p>A quick, honest ballpark of your tax and NI bill before it lands.</p>
+                <span class="cta">Try it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+              </div>
+            </a>
+          </div>
+          <div class="cell s8 g-side reveal" style="--d:1">
+            <a class="card" href="https://subspaid.com">
+              <div class="card-media"><img src="assets/images/screens/subspaid.png" alt="Screenshot of the SubsPaid dashboard" width="1100" height="720" loading="lazy"></div>
+              <div class="card-body">
+                <span class="tag">Side project</span>
+                <h3>SubsPaid</h3>
+                <p>Track who's paid their subs for the five-a-side, the quiz kitty or the book club — and nudge the ones who haven't.</p>
+                <span class="cta">Try it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section about" id="about">
+    <div class="wrap about-grid">
+      <div class="about-intro">
+        <div class="section-head reveal">
+          <span class="eyebrow">About</span>
+          <h2>Two careers, one habit</h2>
+        </div>
+        <div class="chips reveal" style="--d:1">
+          <span class="chip">IT Operations</span>
+          <span class="chip">Network Support</span>
+          <span class="chip">Fleet Compliance</span>
+          <span class="chip">Claude Code</span>
+          <span class="chip">Product Thinking</span>
+        </div>
+        <!-- TODO: drop a real photo at assets/images/profile.jpg and swap this block for an <img> -->
+        <div class="photo reveal" style="--d:2">Profile photo placeholder<br>assets/images/profile.jpg</div>
+        <div class="about-actions reveal" style="--d:3">
+          <!-- TODO: add the CV at assets/cv/nick-williams-cv.pdf -->
+          <a class="btn btn-primary" href="assets/cv/nick-williams-cv.pdf" download data-magnetic>Download CV</a>
+          <a class="btn btn-ghost" href="mailto:hello@example.com" data-magnetic>Get in touch</a>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <div class="rail" aria-hidden="true"><div class="rail-fill"></div></div>
+        <article class="step reveal">
+          <div class="step-meta">14 years</div>
+          <h3>IT operations management</h3>
+          <p>I spent 14 years in IT operations management, running support desks and keeping the infrastructure other people relied on invisible — until it broke.</p>
+        </article>
+        <article class="step reveal">
+          <div class="step-meta">Now</div>
+          <h3>Behind the wheel of an HGV</h3>
+          <p>These days I'm behind the wheel of an HGV, and the same instinct that made me a decent IT manager keeps showing up: when a process is fiddly or a rule is confusing, I'd rather build a small tool than keep muddling through.</p>
+        </article>
+        <article class="step reveal">
+          <div class="step-meta">Always</div>
+          <h3>Built with Claude Code</h3>
+          <p>Everything on this site was built with Claude Code, most of it in a single evening per tool. I'm slowly turning that habit into a small self-employed business.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="blog">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Blog</span>
+        <h2>Latest posts</h2>
+      </div>
+
+      <!-- LATEST_POSTS_START: regenerated by scripts/build.js from posts/*.md, do not hand-edit -->
+      <div class="posts">
+        <a class="post-row reveal" href="blog/why-i-built-a-trailer-coupling-checklist-app.html">
+          <div class="post-meta"><b>Driving</b>6 min read</div>
+          <div><h3>Why I built a trailer coupling checklist app</h3><p>Two dropped trailers in a month made this an easy decision.</p></div>
+          <span class="post-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="post-row reveal" href="blog/it-ops-manager-to-lgv-driver.html">
+          <div class="post-meta"><b>Career</b>8 min read</div>
+          <div><h3>From IT Ops Manager to LGV driver: the tools I wish I'd had</h3><p>What changed, what didn't, and why I kept building.</p></div>
+          <span class="post-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+        <a class="post-row reveal" href="blog/subnet-calculator-build-log.html">
+          <div class="post-meta"><b>Build log</b>5 min read</div>
+          <div><h3>Building a subnet calculator in one evening with Claude Code</h3><p>From idea to live tool, start to finish.</p></div>
+          <span class="post-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+      </div>
+      <!-- LATEST_POSTS_END -->
+
+      <a class="section-link" href="blog/">All posts <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </section>
+
+  <section class="section contact">
+    <div class="wrap">
+      <h2 class="reveal">Got something annoying that nobody's fixed?</h2>
+      <p class="reveal" style="--d:1">Tell me about it — if I've had the same problem, I'll probably build the tool.</p>
+      <a class="btn btn-primary btn-glow reveal" style="--d:2" href="mailto:hello@example.com" data-magnetic>Get in touch <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER_START: injected by scripts/build.js from scripts/templates/partials/footer.html -->
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p>© <span data-year>2026</span> Nick Williams. Built with Claude Code.</p>
+    <ul class="footer-links">
+      <!-- TODO: add the real LinkedIn and X profile URLs -->
+      <li><a href="#">LinkedIn</a></li>
+      <li><a href="#">X</a></li>
+      <li><a href="https://github.com/RNDnick">GitHub</a></li>
+      <li><a href="mailto:hello@example.com">Email</a></li>
+    </ul>
+    <p class="hint">Tip: press <kbd data-kbd>Ctrl K</kbd> to jump anywhere</p>
+  </div>
+</footer>
+
+<dialog class="palette" id="palette" aria-label="Jump to">
+  <div class="pal-box">
+    <div class="pal-input">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="pal-q" type="text" placeholder="Jump to a tool, post or section…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list">
+      <kbd>Esc</kbd>
+    </div>
+    <ul id="pal-list" role="listbox" aria-label="Results"></ul>
+    <div class="pal-foot"><span>↑↓ navigate</span><span>↵ open</span><span>esc close</span></div>
+  </div>
+</dialog>
+
+<script type="module" src="./js/main.js"></script>
+<!-- FOOTER_END -->
+</body>
+</html>
