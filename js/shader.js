@@ -159,15 +159,15 @@ export function initHeroShader(canvas, { reduceMotion = false } = {}) {
     gl.uniform3fv(U.accent, token("--accent"));
   };
 
-  const hero = canvas.parentElement;
   const mouse = { x: 0.7, y: 0.6, tx: 0.7, ty: 0.6, amt: 0, tamt: 0 };
-  let raf = 0, visible = true, last = 0, clock = 18;
+  let raf = 0, last = 0, clock = 18;
 
   const resize = () => {
     const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    // cap the pixel count so large screens stay smooth
-    const scale = Math.min(dpr, Math.sqrt(2.2e6 / Math.max(1, r.width * r.height)));
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    // The layer now covers the whole page, so cap the pixel count to keep it light.
+    // The contours are anti-aliased in the shader, so a slightly softer render still looks crisp.
+    const scale = Math.min(dpr, Math.sqrt(1.5e6 / Math.max(1, r.width * r.height)));
     canvas.width = Math.max(2, Math.round(r.width * scale));
     canvas.height = Math.max(2, Math.round(r.height * scale));
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -178,7 +178,8 @@ export function initHeroShader(canvas, { reduceMotion = false } = {}) {
     gl.uniform1f(U.time, clock);
     gl.uniform2f(U.mouse, mouse.x, mouse.y);
     gl.uniform1f(U.amt, mouse.amt);
-    gl.uniform1f(U.scroll, Math.min(window.scrollY / Math.max(1, window.innerHeight), 1.5));
+    // the terrain drifts as you scroll, so the page feels like it travels across the map
+    gl.uniform1f(U.scroll, window.scrollY / Math.max(1, window.innerHeight) * 0.7);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
@@ -191,21 +192,20 @@ export function initHeroShader(canvas, { reduceMotion = false } = {}) {
     mouse.y += (mouse.ty - mouse.y) * Math.min(1, dt * 6);
     mouse.amt += (mouse.tamt - mouse.amt) * Math.min(1, dt * 4);
     draw();
-    if (visible && !document.hidden) raf = requestAnimationFrame(frame);
+    if (!document.hidden) raf = requestAnimationFrame(frame);
   };
   const start = () => { if (!raf && !reduceMotion) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
   const point = (e) => {
-    const r = hero.getBoundingClientRect();
-    mouse.tx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-    mouse.ty = Math.min(1, Math.max(0, 1 - (e.clientY - r.top) / r.height));
-    mouse.tamt = e.clientY >= r.top && e.clientY <= r.bottom ? 1 : 0;
+    // the layer is fixed to the viewport, so the pointer maps straight onto it
+    mouse.tx = Math.min(1, Math.max(0, e.clientX / window.innerWidth));
+    mouse.ty = Math.min(1, Math.max(0, 1 - e.clientY / window.innerHeight));
+    mouse.tamt = 1;
     if (reduceMotion) { mouse.x = mouse.tx; mouse.y = mouse.ty; mouse.amt = mouse.tamt; draw(); }
   };
   window.addEventListener("pointermove", point, { passive: true });
-  hero.addEventListener("pointerleave", () => { mouse.tamt = 0; if (reduceMotion) { mouse.amt = 0; draw(); } });
+  document.documentElement.addEventListener("pointerleave", () => { mouse.tamt = 0; if (reduceMotion) { mouse.amt = 0; draw(); } });
 
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) start(); }).observe(hero);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) start(); });
   new ResizeObserver(() => { resize(); draw(); }).observe(canvas);
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; });

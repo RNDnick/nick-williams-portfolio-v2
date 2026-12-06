@@ -45,6 +45,10 @@
 <!-- HEADER_START: injected by scripts/build.js from scripts/templates/partials/header.html -->
 <a class="skip" href="#main">Skip to content</a>
 <div class="progress" aria-hidden="true"></div>
+<div class="bg-fx" aria-hidden="true">
+  <canvas class="hero-canvas"></canvas>
+  <div class="hero-fallback" hidden></div>
+</div>
 <header class="nav">
   <a class="nav-brand" href="./" aria-label="Nick Williams, home">
     <span class="mark" aria-hidden="true">NW</span>
@@ -74,8 +78,6 @@
 <main id="main">
 
   <section class="hero">
-    <canvas class="hero-canvas" aria-hidden="true"></canvas>
-    <div class="hero-fallback" aria-hidden="true" hidden></div>
     <div class="wrap hero-inner">
       <p class="pill"><span class="dot"></span><span data-scramble>IT Ops Manager · LGV Driver · Fixer</span></p>
       <h1 data-split>I build <span class="hl">tools</span> for the problems I've <span class="ol">actually had.</span></h1>

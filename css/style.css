@@ -200,16 +200,15 @@ kbd {
   padding-top: 120px;
   overflow: clip;
 }
-.hero-canvas, .hero-fallback { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; }
+/* One fixed background layer behind the whole page (the shader, or a CSS pattern if WebGL2 is missing) */
+.bg-fx { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; transition: opacity .4s; }
+.hero-canvas, .hero-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-fallback {
   background:
     radial-gradient(60% 50% at 75% 20%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 70%),
     repeating-radial-gradient(circle at 70% 25%, transparent 0 26px, color-mix(in oklab, var(--accent) 16%, transparent) 27px 28px);
 }
-.hero::after { /* melt the hero into the page */
-  content: ""; position: absolute; inset: auto 0 0 0; height: 32%; z-index: -1; pointer-events: none;
-  background: linear-gradient(to top, var(--bg), transparent);
-}
+body:has(.prose) .bg-fx { opacity: .4; } /* keep long-form reading calm */
 .hero-inner { align-self: end; padding-bottom: clamp(36px, 7vh, 72px); }
 .pill {
   display: inline-flex; align-items: center; gap: 10px;
@@ -246,7 +245,7 @@ kbd {
 .stat .lbl { margin-top: 8px; font: 500 11.5px/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 
 /* ---------- Marquee ---------- */
-.marquee { border-block: 1px solid var(--line); background: var(--bg-2); overflow: clip; mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marquee { border-block: 1px solid var(--line); background: color-mix(in oklab, var(--bg-2) 72%, transparent); backdrop-filter: blur(6px); overflow: clip; mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 .marquee-track { display: flex; width: max-content; animation: marquee 48s linear infinite; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 .mq-item { display: inline-flex; align-items: center; gap: 14px; padding: 18px 22px; font: 500 13.5px/1 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--text-2); white-space: nowrap; }
@@ -325,7 +324,7 @@ kbd {
 }
 
 /* ---------- About ---------- */
-.about { background: var(--bg-2); border-block: 1px solid var(--line); }
+.about { background: color-mix(in oklab, var(--bg-2) 62%, transparent); border-block: 1px solid var(--line); }
 .about-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(36px, 7vw, 110px); align-items: start; }
 .about-intro { position: sticky; top: 120px; display: grid; gap: 30px; }
 .about-intro .section-head { margin: 0; }
@@ -361,6 +360,7 @@ kbd {
   border-bottom: 1px solid var(--line-2);
   transition: padding-inline .45s var(--ease);
 }
+.post-row { background: color-mix(in oklab, var(--bg) 58%, transparent); }
 .post-row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in oklab, var(--accent) 9%, transparent); transform: scaleY(0); transform-origin: bottom; transition: transform .45s var(--ease); }
 .post-row:hover, .post-row:focus-visible { padding-inline: clamp(14px, 2vw, 28px); }
 .post-row:hover::before, .post-row:focus-visible::before { transform: scaleY(1); }
