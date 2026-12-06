@@ -2,7 +2,7 @@
   { "group": "Sections", "title": "Work", "desc": "Every tool, live", "href": "#work", "c": "accent", "kw": "tools projects portfolio" },
   { "group": "Sections", "title": "About", "desc": "Two careers, one habit", "href": "#about", "c": "accent", "kw": "bio background cv" },
   { "group": "Sections", "title": "Blog", "desc": "Build logs and career notes", "href": "blog/", "c": "accent", "kw": "posts writing" },
-  { "group": "Sections", "title": "Get in touch", "desc": "Email me", "href": "mailto:nickswilliams@googlemail.com", "c": "accent", "kw": "contact email hire" },
+  { "group": "Sections", "title": "Get in touch", "desc": "Email me", "href": "mailto:nick@builtbynick.co.uk", "c": "accent", "kw": "contact email hire" },
 
   { "group": "IT Ops tools", "title": "Subnet & CIDR Calculator", "desc": "Host ranges, broadcast addresses and usable IPs", "href": "https://rndnick.github.io/nick-williams-portfolio/tools/subnet-calculator/", "c": "it", "kw": "network ip cidr" },
   { "group": "IT Ops tools", "title": "Password Policy Generator", "desc": "A clear, compliant policy ready in under a minute", "href": "https://rndnick.github.io/nick-williams-portfolio/tools/password-policy-generator/", "c": "it", "kw": "security passwords" },
