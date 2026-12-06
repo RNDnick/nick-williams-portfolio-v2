@@ -19,7 +19,7 @@ const DIST_DIR = path.join(ROOT, 'dist');
 
 // TODO: update once a custom domain is live — used for canonical URLs,
 // Open Graph tags, and the generated sitemap.
-const SITE_URL = 'https://rndnick.github.io/nick-williams-portfolio-v2';
+const SITE_URL = 'https://builtbynick.co.uk';
 
 // ---------------------------------------------------------------------------
 // Front matter

@@ -99,8 +99,8 @@ let GitHub Actions do it).
       `data/commands.json`)
 - [x] `assets/cv/nick-williams-cv.pdf` (see `assets/cv/README.md`)
 - [ ] A profile photo to replace the placeholder in the About section
-- [ ] If you get a custom domain: update `SITE_URL` in `scripts/build.js` and the
-      canonical/OG URLs in `index.html`, and add a `CNAME` file
+- [x] Custom domain builtbynick.co.uk set in `SITE_URL` (`scripts/build.js`) and the
+      canonical/OG URLs in `index.html`. The domain itself is set in the repo's Pages settings, so no `CNAME` file is needed
 
 ## Deployment
 
