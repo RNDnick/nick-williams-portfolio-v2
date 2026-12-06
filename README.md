@@ -95,7 +95,7 @@ let GitHub Actions do it).
 
 - [ ] Real LinkedIn and X URLs in `scripts/templates/partials/footer.html` (and the
       copy in `index.html`)
-- [ ] A real email in place of `hello@example.com` (partials, `index.html`,
+- [x] A real email in place of the `hello@example.com` placeholder (partials, `index.html`,
       `data/commands.json`)
 - [x] `assets/cv/nick-williams-cv.pdf` (see `assets/cv/README.md`)
 - [ ] A profile photo to replace the placeholder in the About section
