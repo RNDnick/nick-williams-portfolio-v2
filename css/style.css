@@ -323,6 +323,21 @@ body:has(.prose) .bg-fx { opacity: .4; } /* keep long-form reading calm */
   .bento:has(.card:hover) .card:not(:hover) { opacity: .5; filter: saturate(.6); }
 }
 
+/* Cards rest a little smaller and grow when the pointer is over them (mouse devices only).
+   Uses the individual `scale` property so it composes with the tilt transform in main.js. */
+@media (hover: hover) and (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .card {
+    scale: .88;
+    transition: transform .5s var(--ease), scale .45s var(--ease), border-color .3s, opacity .4s, filter .4s, box-shadow .4s;
+  }
+  .card.is-live {
+    transition: transform .12s linear, scale .45s var(--ease), border-color .3s, opacity .4s, filter .4s, box-shadow .4s;
+  }
+  .card:hover, .card:focus-visible { scale: 1.04; }
+  .cell { position: relative; }
+  .cell:hover, .cell:focus-within { z-index: 5; }
+}
+
 /* ---------- About ---------- */
 .about { background: color-mix(in oklab, var(--bg-2) 62%, transparent); border-block: 1px solid var(--line); }
 .about-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(36px, 7vw, 110px); align-items: start; }
