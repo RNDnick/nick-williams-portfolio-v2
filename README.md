@@ -97,7 +97,7 @@ let GitHub Actions do it).
       copy in `index.html`)
 - [ ] A real email in place of `hello@example.com` (partials, `index.html`,
       `data/commands.json`)
-- [ ] `assets/cv/nick-williams-cv.pdf` (see `assets/cv/README.md`)
+- [x] `assets/cv/nick-williams-cv.pdf` (see `assets/cv/README.md`)
 - [ ] A profile photo to replace the placeholder in the About section
 - [ ] If you get a custom domain: update `SITE_URL` in `scripts/build.js` and the
       canonical/OG URLs in `index.html`, and add a `CNAME` file
