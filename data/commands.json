@@ -16,6 +16,7 @@
   { "group": "Business tools", "title": "Tradesman CRM", "desc": "A bespoke CRM built to order for sole traders", "href": "https://rndnick.github.io/nick-williams-portfolio/tools/tradesman-crm/", "c": "biz", "kw": "tradeflow clients leads" },
   { "group": "Business tools", "title": "Job Quote Calculator", "desc": "Fast, consistent quotes for one-off jobs", "href": "https://rndnick.github.io/nick-williams-portfolio/tools/job-quote-calculator/", "c": "biz", "kw": "estimate pricing" },
   { "group": "Business tools", "title": "Self-Employed Tax Estimator", "desc": "A quick, honest ballpark of your tax and NI bill", "href": "https://rndnick.github.io/nick-williams-portfolio/tools/tax-estimator/", "c": "biz", "kw": "hmrc self assessment" },
+  { "group": "Business tools", "title": "CIS & Invoice Tool", "desc": "Invoices with the CIS deduction and VAT or reverse charge worked out", "href": "https://rndnick.github.io/nick-williams-portfolio/tools/cis-invoice/", "c": "biz", "kw": "cis invoice construction subcontractor vat reverse charge tradesman" },
   { "group": "Business tools", "title": "StageFlow Project Planner", "desc": "PRINCE2-style stages, PID, registers and reports, in your browser", "href": "https://rndnick.github.io/stageflow/", "c": "biz", "kw": "prince2 project management pid risk backlog planner" },
   { "group": "Business tools", "title": "SubsPaid", "desc": "Track who's paid their subs, and nudge the ones who haven't", "href": "https://subspaid.com", "c": "side", "kw": "side project payments groups" }
 ]
