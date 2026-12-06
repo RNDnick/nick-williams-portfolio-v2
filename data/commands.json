@@ -7,6 +7,7 @@
   { "group": "IT Ops tools", "title": "Subnet & CIDR Calculator", "desc": "Host ranges, broadcast addresses and usable IPs", "href": "https://rndnick.github.io/nick-williams-portfolio/tools/subnet-calculator/", "c": "it", "kw": "network ip cidr" },
   { "group": "IT Ops tools", "title": "Password Policy Generator", "desc": "A clear, compliant policy ready in under a minute", "href": "https://rndnick.github.io/nick-williams-portfolio/tools/password-policy-generator/", "c": "it", "kw": "security passwords" },
   { "group": "IT Ops tools", "title": "IT Asset Tracker", "desc": "A no-budget warranty and asset log", "href": "https://rndnick.github.io/nick-williams-portfolio/tools/asset-tracker/", "c": "it", "kw": "inventory warranty" },
+  { "group": "IT Ops tools", "title": "Starter & Leaver Checklist Builder", "desc": "A dated checklist to set up or switch off a person's access", "href": "https://rndnick.github.io/nick-williams-portfolio/tools/starter-leaver/", "c": "it", "kw": "onboarding offboarding joiner mover leaver new starter access accounts hr" },
   { "group": "IT Ops tools", "title": "IT Service Desk", "desc": "Ticketing with SLA clocks and a team board", "href": "https://rndnick.github.io/nick-williams-portfolio/tools/it-helpdesk/", "c": "it", "kw": "deskflow tickets helpdesk" },
   { "group": "IT Ops tools", "title": "StageFlow Project Planner", "desc": "PRINCE2-style stages, PID, registers and reports, in your browser", "href": "https://rndnick.github.io/stageflow/", "c": "it", "kw": "prince2 project management pid risk backlog planner" },
 
