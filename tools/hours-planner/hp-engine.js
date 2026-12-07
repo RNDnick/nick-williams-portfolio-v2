@@ -1,0 +1,106 @@
+// Drivers' hours rule engine. Pure functions, no DOM, no storage.
+// A Shift is { id, date: 'YYYY-MM-DD', start: 'HH:MM', end: 'HH:MM', drivingMins, note? } for ONE driver.
+// analyse() returns flags (breach = red, warn = amber) and per-week totals.
+// This is a planning aid built on the retained EU drivers' hours rules (Reg. 561/2006), not a legal record.
+(function () {
+  'use strict';
+
+  var LIMITS = {
+    daily: 540,            // 9h
+    dailyExtended: 600,    // 10h
+    extendedPerWeek: 2,
+    week: 3360,            // 56h
+    fortnight: 5400,       // 90h
+    headroom: 120,         // warn when fewer than 2h remain to the weekly or fortnight limit
+    restRegular: 660,      // 11h
+    restReduced: 540,      // 9h
+    reducedPerRun: 3,
+    weeklyRegular: 2700,   // 45h
+    weeklyReduced: 1440,   // 24h
+    runHours: 144          // a weekly rest must start within 144h of the first shift after the previous one
+  };
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function parts(date) { var p = date.split('-'); return [parseInt(p[0], 10), parseInt(p[1], 10), parseInt(p[2], 10)]; }
+  function fmt(dt) { return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
+
+  function addDays(date, n) {
+    var p = parts(date);
+    return fmt(new Date(p[0], p[1] - 1, p[2] + n));
+  }
+
+  function weekStart(date) {
+    var p = parts(date), dow = new Date(p[0], p[1] - 1, p[2]).getDay(); // 0 = Sunday
+    return addDays(date, -((dow + 6) % 7));
+  }
+
+  function at(date, hhmm, plusDays) {
+    var p = parts(date), t = hhmm.split(':');
+    return new Date(p[0], p[1] - 1, p[2] + (plusDays || 0), parseInt(t[0], 10), parseInt(t[1], 10)).getTime();
+  }
+
+  function interval(shift) {
+    var s = at(shift.date, shift.start, 0), e = at(shift.date, shift.end, 0);
+    if (e <= s) e = at(shift.date, shift.end, 1);
+    return { startMs: s, endMs: e };
+  }
+
+  function hm(mins) { return Math.floor(mins / 60) + 'h' + (mins % 60 ? ' ' + pad(mins % 60) + 'm' : ''); }
+
+  function analyse(shifts) {
+    var flags = [], weeks = {};
+    var list = shifts.map(function (s) { var iv = interval(s); return { s: s, startMs: iv.startMs, endMs: iv.endMs }; })
+      .sort(function (a, b) { return a.startMs - b.startMs; });
+
+    function flag(item, severity, code, message) { flags.push({ shiftId: item.s.id, severity: severity, code: code, message: message, _t: item.startMs }); }
+
+    // Fixed-week totals first, so the fortnight check can look back one week.
+    list.forEach(function (it) {
+      var wk = weekStart(it.s.date);
+      weeks[wk] = weeks[wk] || { drivingMins: 0, extendedDays: 0 };
+      weeks[wk].drivingMins += it.s.drivingMins;
+      if (it.s.drivingMins > LIMITS.daily) weeks[wk].extendedDays++;
+    });
+
+    var cum = {}, ext = {};
+    list.forEach(function (it) {
+      var m = it.s.drivingMins, wk = weekStart(it.s.date);
+      cum[wk] = (cum[wk] || 0) + m;
+      ext[wk] = ext[wk] || 0;
+
+      // Daily driving.
+      if (m > LIMITS.dailyExtended) {
+        flag(it, 'breach', 'daily-limit', 'Driving ' + hm(m) + ' is over the 10-hour daily maximum. Cut this shift to 10h or less of driving.');
+      } else if (m > LIMITS.daily) {
+        flag(it, 'warn', 'extended-day', 'Driving ' + hm(m) + ' is an extended day (over 9h, up to 10h). It is allowed twice a week.');
+      }
+      if (m > LIMITS.daily) {
+        ext[wk]++;
+        if (ext[wk] > LIMITS.extendedPerWeek) flag(it, 'breach', 'extended-days', 'This is extended day number ' + ext[wk] + ' this week; only two are allowed. Bring this day down to 9h or less of driving.');
+      }
+
+      // Weekly driving, tipping shift and every later shift that week.
+      var headroomDone = false;
+      if (cum[wk] > LIMITS.week) {
+        flag(it, 'breach', 'weekly-limit', 'Driving this week reaches ' + hm(cum[wk]) + ', over the 56-hour limit. Move some driving to another week or another driver.');
+      } else if (cum[wk] > LIMITS.week - LIMITS.headroom) {
+        flag(it, 'warn', 'headroom', 'Only ' + hm(LIMITS.week - cum[wk]) + ' left of the 56-hour weekly limit after this shift.');
+        headroomDone = true;
+      }
+
+      // Fortnight: this week plus the previous one (the next pair is checked when its own shifts come round).
+      var prev = (weeks[addDays(wk, -7)] || { drivingMins: 0 }).drivingMins, pair = prev + cum[wk];
+      if (pair > LIMITS.fortnight) {
+        flag(it, 'breach', 'fortnight-limit', 'Driving over this and the previous week reaches ' + hm(pair) + ', over the 90-hour fortnight limit. Move some driving elsewhere.');
+      } else if (!headroomDone && pair > LIMITS.fortnight - LIMITS.headroom) {
+        flag(it, 'warn', 'headroom', 'Only ' + hm(LIMITS.fortnight - pair) + ' left of the 90-hour fortnight limit after this shift.');
+      }
+    });
+
+    flags.sort(function (a, b) { return a._t - b._t; });
+    flags.forEach(function (f) { delete f._t; });
+    return { flags: flags, weeks: weeks };
+  }
+
+  window.HoursPlannerEngine = { LIMITS: LIMITS, addDays: addDays, weekStart: weekStart, interval: interval, analyse: analyse };
+})();
