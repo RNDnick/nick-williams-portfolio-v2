@@ -157,3 +157,56 @@
     has(f, 'daily-rest', 'breach', 'b');
   });
 })();
+
+// ---- Task 3: totals, candidate check, history note ----
+(function () {
+  var T = HP_TEST, test = T.test, eq = T.eq, has = T.has, none = T.none;
+  function E() { if (!window.HoursPlannerEngine) throw new Error('engine not loaded'); return window.HoursPlannerEngine; }
+  function s(id, date, start, end, mins) { return { id: id, date: date, start: start, end: end, drivingMins: mins === undefined ? 480 : mins }; }
+  function std(id, date, mins) { return s(id, date, '06:00', '15:00', mins); }
+
+  test('rolling totals cover 7, 14 and 28 days ending on asOf, inclusive', function () {
+    var shifts = [std('a', '2026-12-30', 50), std('b', '2026-12-24', 100), std('c', '2026-12-17', 200), std('d', '2026-12-03', 300), std('e', '2026-12-02', 400)];
+    eq(E().rolling(shifts, '2026-12-30'), { d7: 150, d14: 350, d28: 650 });
+  });
+  test('rolling ignores shifts after asOf', function () {
+    eq(E().rolling([std('a', '2026-12-31', 500)], '2026-12-30'), { d7: 0, d14: 0, d28: 0 });
+  });
+  test('weekView adds the previous week to the fortnight figure and counts extended days', function () {
+    var shifts = [std('a', '2026-12-01', 500), std('b', '2026-12-08', 541), std('c', '2026-12-09', 540)];
+    eq(E().weekView(shifts, '2026-12-07'), { weekMins: 1081, fortnightMins: 1581, extendedDays: 1 });
+  });
+  test('check: a quiet extra day is ok', function () {
+    var r = E().check([std('a', '2026-12-07'), std('b', '2026-12-08'), std('c', '2026-12-09')], std('x', '2026-12-10'));
+    eq(r.status, 'ok'); eq(r.newFlags, []);
+  });
+  test('check: a second extended day is a warning', function () {
+    var r = E().check([std('a', '2026-12-07', 541)], std('x', '2026-12-08', 541));
+    eq(r.status, 'warn'); has(r.newFlags, 'extended-day', 'warn', 'x');
+  });
+  test('check: tipping the week past 56h is a no', function () {
+    var base = ['07', '08', '09', '10', '11', '12'].map(function (dd, i) { return std('d' + i, '2026-12-' + dd, 540); });
+    var r = E().check(base, std('x', '2026-12-13', 540));
+    eq(r.status, 'no'); has(r.newFlags, 'weekly-limit', 'breach', 'x');
+  });
+  test('check: breaking the rest before an already-planned later shift is a no, flagged on the later shift', function () {
+    var r = E().check([std('a', '2026-12-08'), std('b', '2026-12-09')], s('x', '2026-12-08', '16:00', '02:00', 300));
+    eq(r.status, 'no'); has(r.newFlags, 'daily-rest', 'breach', 'b');
+  });
+  test('check: an empty driver is ok with no flags', function () {
+    var r = E().check([], std('x', '2026-12-08')); eq(r.status, 'ok'); eq(r.newFlags, []);
+  });
+  test('check: flags that were already there are ignored', function () {
+    var r = E().check([std('a', '2026-12-08', 601)], std('x', '2026-12-16'));
+    eq(r.status, 'ok'); none(r.newFlags, 'daily-limit');
+  });
+  test('check: a candidate with an existing id replaces that shift', function () {
+    var r = E().check([std('a', '2026-12-08', 601)], std('a', '2026-12-08', 480));
+    eq(r.status, 'ok');
+  });
+  test('noHistory is true with no shifts, true at 15 days back, false at 14 days back', function () {
+    eq(E().noHistory([], '2026-12-30'), true);
+    eq(E().noHistory([std('a', '2026-12-15')], '2026-12-30'), true);
+    eq(E().noHistory([std('a', '2026-12-16')], '2026-12-30'), false);
+  });
+})();

@@ -164,5 +164,43 @@
     return { flags: flags, weeks: weeks, weeklyRests: weeklyRests };
   }
 
-  window.HoursPlannerEngine = { LIMITS: LIMITS, addDays: addDays, weekStart: weekStart, interval: interval, analyse: analyse };
+  // Driving minutes in the 7, 14 and 28 days ending on (and including) asOf. History only: no legal limit applies.
+  function rolling(shifts, asOf) {
+    var out = { d7: 0, d14: 0, d28: 0 };
+    var from7 = addDays(asOf, -6), from14 = addDays(asOf, -13), from28 = addDays(asOf, -27);
+    shifts.forEach(function (s) {
+      if (s.date > asOf) return;
+      if (s.date >= from7) out.d7 += s.drivingMins;
+      if (s.date >= from14) out.d14 += s.drivingMins;
+      if (s.date >= from28) out.d28 += s.drivingMins;
+    });
+    return out;
+  }
+
+  function weekView(shifts, weekStartDate) {
+    var weeks = analyse(shifts).weeks;
+    var cur = weeks[weekStartDate] || { drivingMins: 0, extendedDays: 0 };
+    var prev = weeks[addDays(weekStartDate, -7)] || { drivingMins: 0 };
+    return { weekMins: cur.drivingMins, fortnightMins: cur.drivingMins + prev.drivingMins, extendedDays: cur.extendedDays };
+  }
+
+  // Add (or replace) a candidate shift and report only the flags the candidate causes, anywhere on the timeline.
+  function check(shifts, candidate) {
+    function key(f) { return f.code + '|' + f.shiftId; }
+    var before = {};
+    analyse(shifts).flags.forEach(function (f) { before[key(f)] = true; });
+    var withCandidate = shifts.filter(function (s) { return s.id !== candidate.id; }).concat([candidate]);
+    var newFlags = analyse(withCandidate).flags.filter(function (f) { return !before[key(f)]; });
+    var status = 'ok';
+    newFlags.forEach(function (f) { if (f.severity === 'breach') status = 'no'; else if (status === 'ok') status = 'warn'; });
+    return { status: status, newFlags: newFlags };
+  }
+
+  // True when the driver has no shifts in the 14 days up to and including asOf.
+  function noHistory(shifts, asOf) {
+    var from = addDays(asOf, -14);
+    return !shifts.some(function (s) { return s.date >= from && s.date <= asOf; });
+  }
+
+  window.HoursPlannerEngine = { LIMITS: LIMITS, addDays: addDays, weekStart: weekStart, interval: interval, analyse: analyse, rolling: rolling, weekView: weekView, check: check, noHistory: noHistory };
 })();
