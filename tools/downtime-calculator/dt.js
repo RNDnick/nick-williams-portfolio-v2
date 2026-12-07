@@ -29,19 +29,15 @@
   }
 
   function current() { return state.cases.filter(function (c) { return c.id === state.current; })[0] || null; }
-  function ensureCase() {
-    if (!current()) {
-      var c = state.cases[0] || E.blankCase(today);
-      if (state.cases.indexOf(c) === -1) state.cases.push(c);
-      state.current = c.id;
-    }
-    return current();
-  }
   function persist() {
     var ok = S.save(state), box = $('save-error');
     if (box) box.hidden = ok;
   }
-  function changed() { persist(); renderSheet(); }
+  function changed() {
+    persist(); renderSheet();
+    var c = current(), sel = $('case-select');
+    if (c && sel && sel.selectedIndex >= 0) sel.options[sel.selectedIndex].textContent = c.name || 'Untitled system';
+  }
 
   // ---------- fields ----------
   function labelFor(id, text, srOnly) { return h('label', { for: id, class: srOnly ? 'dt-sr' : false }, text); }
@@ -301,14 +297,132 @@
     box.appendChild(h('p', { class: 'dt-foot' }, 'Figures are estimates supplied when this page was prepared. Recovery times and data-loss limits are only met if the recovery is tested.'));
   }
 
+  // ---------- saved systems, backup and copy ----------
+  var statusTimer = null;
+  function say(msg) {
+    var s = $('dt-status');
+    if (!s) return;
+    s.textContent = msg;
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(function () { s.textContent = ''; }, 4000);
+  }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function download(name, content, type) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type: type }));
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  }
+
+  var bar = { select: null, btns: {} };
+  function barButton(key, label, handler, primary) {
+    var b = h('button', { type: 'button', class: 'btn btn-small ' + (primary ? 'btn-primary' : 'btn-secondary'), id: 'bar-' + key }, label);
+    b.addEventListener('click', handler);
+    bar.btns[key] = b;
+    return b;
+  }
+  function buildBar() {
+    var box = $('case-bar'), pick = h('div', { class: 'dt-casepick' });
+    pick.appendChild(h('label', { for: 'case-select' }, 'Saved system'));
+    bar.select = h('select', { id: 'case-select' });
+    bar.select.addEventListener('change', function () { state.current = bar.select.value; persist(); renderAll(); });
+    pick.appendChild(bar.select);
+    box.appendChild(pick);
+    var acts = h('div', { class: 'dt-caseacts' });
+    acts.appendChild(barButton('new', 'New', newSystem));
+    acts.appendChild(barButton('dup', 'Duplicate', duplicateSystem));
+    acts.appendChild(barButton('rename', 'Rename', renameSystem));
+    acts.appendChild(barButton('delete', 'Delete', deleteSystem));
+    acts.appendChild(barButton('backup', 'Back up', backUp));
+    acts.appendChild(barButton('import', 'Import', function () { $('import-file').click(); }));
+    acts.appendChild(barButton('copy', 'Copy as text', copyText));
+    acts.appendChild(barButton('print', 'Print the business case', function () { window.print(); }, true));
+    var file = h('input', { type: 'file', id: 'import-file', accept: '.json,application/json', hidden: true, 'aria-label': 'Choose a backup file to import' });
+    file.addEventListener('change', importFile);
+    acts.appendChild(file);
+    box.appendChild(acts);
+    box.appendChild(h('p', { class: 'dt-status', id: 'dt-status', role: 'status', 'aria-live': 'polite' }));
+  }
+  function renderBar() {
+    var sel = bar.select, c = current();
+    sel.innerHTML = '';
+    state.cases.forEach(function (x) { var o = h('option', { value: x.id }, x.name || 'Untitled system'); if (c && x.id === c.id) o.selected = true; sel.appendChild(o); });
+    sel.disabled = !c;
+    ['dup', 'rename', 'delete', 'backup', 'copy', 'print'].forEach(function (k) { bar.btns[k].disabled = !c; });
+    bar.btns.backup.disabled = !state.cases.length;
+  }
+
+  function renderAll() {
+    renderBar();
+    var c = current();
+    $('workspace').hidden = !c;
+    $('empty').hidden = !!c;
+    if (c) { buildInputs(); renderSheet(); }
+  }
+  function add(c, focus) {
+    state.cases.push(c); state.current = c.id; persist(); renderAll();
+    if (focus === 'name') focusKey('name'); else if (bar.select && !bar.select.disabled) bar.select.focus();
+  }
+  function newSystem() { add(E.blankCase(today), 'name'); }
+  function openExample() { add(E.exampleCase(today), 'name'); }
+  function duplicateSystem() {
+    var c = current(); if (!c) return;
+    var raw = JSON.parse(JSON.stringify(c));
+    raw.id = S.uid('c'); raw.name = (c.name + ' (copy)').slice(0, L.text);
+    add(S.cleanCase(raw, today), 'bar');
+  }
+  function renameSystem() {
+    var c = current(); if (!c) return;
+    var v = window.prompt('New name for ' + c.name + ':', c.name);
+    if (v && v.trim()) { c.name = v.trim().slice(0, L.text); persist(); renderAll(); bar.select.focus(); }
+  }
+  function deleteSystem() {
+    var c = current(); if (!c) return;
+    if (!window.confirm('Delete ' + c.name + '? This can\'t be undone.')) return;
+    var i = state.cases.indexOf(c);
+    state.cases.splice(i, 1);
+    state.current = state.cases.length ? state.cases[Math.min(i, state.cases.length - 1)].id : '';
+    persist(); renderAll();
+    if (state.cases.length) bar.select.focus(); else $('empty-new').focus();
+  }
+  function backUp() { download('downtime-backup-' + today + '.json', S.toJSON(state), 'application/json'); say('Backup downloaded.'); }
+  function importFile(ev) {
+    var f = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var next;
+      try { next = S.fromJSON(String(reader.result)); } catch (e) { window.alert(e.message); return; }
+      if (state.cases.length && !window.confirm('Replace the ' + plural(state.cases.length, 'saved system', 'saved systems') + ' with the ' + plural(next.cases.length, 'system', 'systems') + ' in this file?')) return;
+      state = next; persist(); renderAll(); say('Imported ' + plural(next.cases.length, 'system', 'systems') + '.');
+    };
+    reader.readAsText(f);
+  }
+  function copyText() {
+    var c = current(); if (!c) return;
+    var text = E.toText(c, E.calcCase(c));
+    function fallback() {
+      var ta = h('textarea', { 'aria-hidden': 'true', style: 'position:fixed;left:-9999px;top:0' });
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      say(ok ? 'Copied to the clipboard.' : 'Could not copy. Select the figures on the sheet instead.');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { say('Copied to the clipboard.'); }, fallback);
+    else fallback();
+  }
+  $('empty-new').addEventListener('click', newSystem);
+  $('empty-example').addEventListener('click', openExample);
+
   // Test hook.
   window.DowntimePage = {
     state: function () { return state; },
-    setState: function (s) { state = s; ensureCase(); buildInputs(); renderSheet(); },
-    render: function () { buildInputs(); renderSheet(); }
+    setState: function (s) { state = s; renderAll(); },
+    render: renderAll
   };
 
-  ensureCase();
-  buildInputs();
-  renderSheet();
+  buildBar();
+  renderAll();
 })();
