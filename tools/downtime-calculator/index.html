@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Downtime Cost and RTO/RPO Calculator — Nick Williams</title>
+<meta name="description" content="Turn a few estimates into a one-page business case: what an hour of downtime costs, what a serious outage would cost today, and what each recovery option buys for the money. Runs in your browser.">
+
+<link rel="canonical" href="https://builtbynick.co.uk/tools/downtime-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nick Williams">
+<meta property="og:title" content="Downtime Cost and RTO/RPO Calculator">
+<meta property="og:description" content="A one-page business case for the cost of downtime and what spending on recovery would buy. Runs in your browser; nothing is sent anywhere.">
+<meta property="og:url" content="https://builtbynick.co.uk/tools/downtime-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Downtime Cost and RTO/RPO Calculator">
+<meta name="twitter:description" content="A one-page business case for the cost of downtime and what spending on recovery would buy. Runs in your browser; nothing is sent anywhere.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="dt.css">
+<link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+</head>
+<body>
+
+<header class="tool-topbar no-print">
+  <div class="wrap tool-topbar-inner">
+    <a href="../../" class="brand">Nick Williams</a>
+    <span class="pill tool-live-pill"><span class="dot"></span>Stored only in this browser — nothing is sent anywhere</span>
+    <a class="btn btn-primary btn-small" href="../../#work">More tools →</a>
+  </div>
+</header>
+
+<main class="wrap dt-shell">
+
+  <div class="dt-intro no-print">
+    <a href="../../#work" class="back-link">← Back to the portfolio</a>
+    <span class="eyebrow">Downtime Cost and RTO/RPO Calculator</span>
+    <h1>What an outage costs, and what recovery buys</h1>
+    <p class="lede">Enter a few estimates for one system and get a one-page business case: what an hour of downtime costs, what a serious outage would cost today, and what each recovery option would change for the money. Print it for whoever approves the budget. A planning aid, not a recovery plan.</p>
+  </div>
+
+  <p class="dt-error dt-save-error no-print" id="save-error" role="alert" hidden>This browser would not save your changes (site storage may be blocked or full). Use Back up to keep a copy before you close the page.</p>
+
+  <div class="dt-casebar no-print" id="case-bar"></div>
+
+  <div class="dt-grid" id="workspace">
+    <div class="dt-inputs no-print" id="inputs"></div>
+    <section class="dt-sheet" id="sheet" aria-label="Business case sheet"></section>
+  </div>
+
+  <section class="dt-about no-print">
+    <h2>What this does, and what it can't</h2>
+    <ul>
+      <li><strong>The sums.</strong> An outage costs the hourly costs for every hour it lasts, plus the one-off costs, plus the cost of each hour of data that has to be re-done. Missing a "must be back by" deadline adds its own cost. That cost is multiplied by how likely a serious outage is, to give the exposure each year. Each option is then compared with what you have today: the exposure it removes, minus what it costs, is its net benefit.</li>
+      <li><strong>Risk ratings.</strong> Low is about once in 10 years, Medium about once in 3 years, High about once a year, and Very high about twice a year. They are rough on purpose: the point is to put a figure on a judgement, not to forecast.</li>
+      <li><strong>The options are yours.</strong> The calculator can't know what a given spend buys, so each option's recovery time (RTO), data loss (RPO) and yearly cost are figures you type in. Nothing on the sheet comes from anywhere else, apart from the risk table above.</li>
+      <li><strong>Yearly spend only.</strong> Enter spend as a cost per year. If an option has a set-up cost, spread it over the life of the kit.</li>
+      <li><strong>Not covered.</strong> Reputational damage, lost customers you can't put a figure on, tax and discounting. Recovery times are targets: they are only met if the recovery is tested. This is not a recovery plan, and it is not insurance or legal advice.</li>
+      <li><strong>Your data.</strong> Everything, including the names you type, lives in this browser only, with no accounts and no server. Clearing your browser data removes it, so use Back up now and then, and Import to restore it or move it to another computer.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="site-footer no-print">
+  <div class="wrap">
+    <p class="copyright">© <span id="year">2026</span> Nick Williams. Built with Claude Code. Estimates only, not a recovery plan.</p>
+    <ul class="footer-links">
+      <li><a href="https://www.linkedin.com/in/nick-williams-2835b914">LinkedIn</a></li>
+      <li><a href="https://github.com/RNDnick">GitHub</a></li>
+      <li><a href="mailto:nick@builtbynick.co.uk">Email</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../shared/main.js"></script>
+<script src="dt-engine.js"></script>
+<script src="dt-store.js"></script>
+<script src="dt.js"></script>
+</body>
+</html>

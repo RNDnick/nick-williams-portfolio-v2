@@ -1,0 +1,79 @@
+/* Downtime Cost and RTO/RPO Calculator — extends the shared design tokens from ../shared/style.css */
+
+[hidden] { display: none !important; }
+.dt-shell { padding: 40px 24px 96px; max-width: 1240px; }
+.dt-shell section { padding: 0; }
+
+.dt-intro { max-width: 70ch; margin: 0 auto 28px; text-align: center; }
+.dt-intro .back-link, .dt-intro .eyebrow { display: block; }
+.dt-intro h1 { font-size: 32px; margin: 10px 0 14px; }
+.dt-intro .lede { font-size: 15.5px; margin: 0 auto; }
+
+.dt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dt-error { color: #A3261C; font-size: 13px; font-weight: 600; margin: 4px 0 0; }
+.dt-save-error { margin: 0 0 14px; }
+.dt-bad { color: #A3261C; font-weight: 600; }
+.dt-good { color: #2E5A3F; font-weight: 600; }
+
+/* ---------- layout ---------- */
+.dt-grid { display: grid; grid-template-columns: minmax(340px, 440px) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 960px) { .dt-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .dt-sheet { padding: 20px 16px; } .dt-card { padding: 16px 14px; } .dt-shell { padding: 28px 14px 80px; } }
+
+/* ---------- inputs ---------- */
+.dt-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 16px; }
+.dt-card h2 { font-size: 17px; margin: 0 0 4px; }
+.dt-hint { font-size: 13px; color: var(--text-muted); margin: 0 0 12px; }
+.dt-field { display: block; min-width: 0; }
+.dt-field label, .dt-lbl { display: block; font-size: 12.5px; color: var(--text-muted); margin-bottom: 3px; }
+.dt-field input[type=text], .dt-field input[type=date], .dt-field select, .dt-card select {
+  font: inherit; font-size: 14px; width: 100%; box-sizing: border-box; padding: 8px 10px;
+  color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+}
+.dt-field input:focus, .dt-field select:focus, .dt-card select:focus { outline: none; border-color: var(--accent); }
+.dt-field input[aria-invalid="true"] { border-color: #A3261C; }
+.dt-field input:disabled { background: var(--band); color: var(--text-muted); }
+.dt-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.dt-triple { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.dt-time { display: grid; grid-template-columns: 1fr 86px; gap: 6px; }
+.dt-time-err { grid-column: 1 / -1; }
+.dt-row { display: grid; grid-template-columns: 1fr 100px 30px; gap: 6px; margin-bottom: 8px; align-items: start; }
+.dt-x { border: 0; background: transparent; color: var(--text-muted); font-size: 20px; line-height: 1; cursor: pointer; padding: 6px; border-radius: 6px; }
+.dt-x:hover, .dt-x:focus-visible { background: var(--band); color: var(--text); outline: none; }
+.dt-opt { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+.dt-opt:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+.dt-opt-head { display: grid; grid-template-columns: 1fr 30px; gap: 6px; align-items: end; }
+
+/* ---------- the sheet ---------- */
+.dt-sheet { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px 30px; color: #17181A; }
+.dt-sheet h2 { font-size: 22px; margin: 0 0 2px; }
+.dt-sub { color: var(--text-muted); font-size: 13px; margin: 0 0 18px; }
+.dt-big { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.dt-stat { flex: 1 1 150px; background: var(--band); border-radius: 10px; padding: 12px 14px; }
+.dt-stat b { display: block; font-size: 22px; font-family: var(--font-head); }
+.dt-stat span { font-size: 12.5px; color: var(--text-secondary); }
+.dt-deadline { font-size: 14px; margin: 0 0 10px; }
+.dt-tablewrap { overflow-x: auto; }
+table.dt-t { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13.5px; margin: 6px 0 8px; }
+.dt-t th, .dt-t td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.dt-t th { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+.dt-t td.n, .dt-t th.n { text-align: right; }
+.dt-t td.n { white-space: nowrap; }
+.dt-t tr.dt-chosen td { background: #EEF4EF; }
+.dt-flag { font-size: 12px; margin-top: 2px; }
+.dt-bar { height: 8px; background: var(--band); border-radius: 4px; margin-top: 5px; overflow: hidden; }
+.dt-bar i { display: block; height: 100%; background: #A3261C; }
+.dt-pick { max-width: 380px; margin: 4px 0 12px; }
+.dt-agree { border: 2px solid #17181A; border-radius: 12px; padding: 16px 20px; margin-top: 8px; }
+.dt-agree h3 { font-size: 16px; margin: 0 0 8px; }
+.dt-agree ul { margin: 0; padding-left: 18px; font-size: 14.5px; line-height: 1.5; }
+.dt-agree li { margin-bottom: 6px; }
+.dt-agree-note { margin: 8px 0 0; font-size: 13px; color: var(--text-secondary); }
+.dt-sign { display: grid; grid-template-columns: 1fr 160px; gap: 24px; margin-top: 34px; }
+.dt-sign div { border-top: 1px solid #000; padding-top: 4px; font-size: 12.5px; color: var(--text-secondary); }
+.dt-foot { font-size: 11.5px; color: var(--text-muted); margin: 16px 0 0; }
+
+/* ---------- about ---------- */
+.dt-about { margin-top: 40px; max-width: 80ch; }
+.dt-about h2 { font-size: 20px; }
+.dt-about li { margin-bottom: 10px; color: var(--text-secondary); font-size: 14.5px; }
