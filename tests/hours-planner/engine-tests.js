@@ -73,3 +73,87 @@
     eq(E().analyse([d('a', '2026-12-08', 541), d('b', '2026-12-09', 540)]).weeks['2026-12-07'].extendedDays, 1);
   });
 })();
+
+// ---- Task 2: rest rules ----
+(function () {
+  var T = HP_TEST, test = T.test, eq = T.eq, has = T.has, none = T.none;
+  function E() { if (!window.HoursPlannerEngine) throw new Error('engine not loaded'); return window.HoursPlannerEngine; }
+  function s(id, date, start, end, mins) { return { id: id, date: date, start: start, end: end, drivingMins: mins || 480 }; }
+  function run(shifts) { return E().analyse(shifts); }
+  function std(id, date) { return s(id, date, '06:00', '15:00', 480); }
+
+  test('daily rest of exactly 11h is clean', function () {
+    var f = run([std('a', '2026-12-08'), s('b', '2026-12-09', '02:00', '10:00')]).flags;
+    none(f, 'daily-rest'); none(f, 'reduced-daily-rest');
+  });
+  test('10h59 rest is a reduced-daily-rest warning on the later shift', function () {
+    has(run([std('a', '2026-12-08'), s('b', '2026-12-09', '01:59', '10:00')]).flags, 'reduced-daily-rest', 'warn', 'b');
+  });
+  test('exactly 9h rest is still only a warning', function () {
+    var f = run([std('a', '2026-12-08'), s('b', '2026-12-09', '00:00', '08:00')]).flags;
+    has(f, 'reduced-daily-rest', 'warn', 'b'); none(f, 'daily-rest');
+  });
+  test('8h59 rest is a daily-rest breach', function () {
+    has(run([std('a', '2026-12-08'), s('b', '2026-12-08', '23:59', '07:00')]).flags, 'daily-rest', 'breach', 'b');
+  });
+  test('the 24-hour window counts: a 16h shift then an 08:00 start breaches', function () {
+    has(run([s('a', '2026-12-08', '06:00', '22:00', 480), s('b', '2026-12-09', '08:00', '16:00')]).flags, 'daily-rest', 'breach', 'b');
+  });
+  test('the fourth reduced daily rest between weekly rests is a breach, not the third', function () {
+    var shifts = ['07', '08', '09', '10', '11'].map(function (dd, i) { return s('r' + i, '2026-12-' + dd, '06:00', '20:00', 480); });
+    var f = run(shifts).flags;
+    has(f, 'reduced-daily-rest-count', 'breach', 'r4'); none(f, 'reduced-daily-rest-count', 'r3');
+  });
+  test('overlapping shifts breach on the earlier one', function () {
+    has(run([s('n1', '2026-12-08', '22:00', '06:00'), s('n2', '2026-12-09', '05:00', '13:00')]).flags, 'overlap', 'breach', 'n1');
+  });
+
+  test('a gap of exactly 24h is a reduced weekly rest, 23h59 is not a weekly rest', function () {
+    var a = run([std('a', '2026-12-13'), s('b', '2026-12-14', '15:00', '22:00')]).weeklyRests.filter(function (w) { return w.weekStart === '2026-12-07'; });
+    eq(a.length, 1); eq(a[0].kind, 'reduced');
+    var b = run([std('a', '2026-12-13'), s('b', '2026-12-14', '14:59', '22:00')]).weeklyRests.filter(function (w) { return w.weekStart === '2026-12-07'; });
+    eq(b.length, 0);
+  });
+  test('a gap of exactly 45h is regular, 44h59 is reduced', function () {
+    var r = function (start) { return run([std('a', '2026-12-13'), s('b', '2026-12-15', start, '20:00')]).weeklyRests.filter(function (w) { return w.weekStart === '2026-12-07'; })[0].kind; };
+    eq(r('12:00'), 'regular'); eq(r('11:59'), 'reduced');
+  });
+  test('seven days in a row breaches the 144h run limit on the seventh day', function () {
+    var shifts = ['07', '08', '09', '10', '11', '12', '13'].map(function (dd, i) { return std('d' + i, '2026-12-' + dd); });
+    var f = run(shifts).flags;
+    has(f, 'run-limit', 'breach', 'd6'); none(f, 'run-limit', 'd5');
+  });
+  test('six days then a rest is within the run limit', function () {
+    none(run(['07', '08', '09', '10', '11', '12'].map(function (dd, i) { return std('d' + i, '2026-12-' + dd); })).flags, 'run-limit');
+  });
+  function twoWeeks(w2Sunday) {
+    // Week 1: Mon-Fri + Sunday (39h rest Fri->Sun). Week 2: Mon-Fri, then (optionally) a Sunday shift. Week 3: a Monday shift.
+    var out = [];
+    ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18'].forEach(function (dt, i) { out.push(std('w' + i, dt)); });
+    if (w2Sunday) { out.push(std('s2', '2026-12-20')); out.push(std('m3', '2026-12-21')); }
+    return out;
+  }
+  test('two reduced designated weekly rests in consecutive weeks breach the pair rule', function () {
+    has(run(twoWeeks(true)).flags, 'weekly-rest-pair', 'breach', 'w10');
+  });
+  test('reduced then regular is legal, with a reduced-weekly-rest warning', function () {
+    var f = run(twoWeeks(false)).flags;
+    none(f, 'weekly-rest-pair'); has(f, 'reduced-weekly-rest', 'warn', 'w4');
+  });
+  test('a mid-week 39h gap beside a 63h weekend rest raises nothing', function () {
+    var shifts = [std('a', '2026-12-07'), std('b', '2026-12-08'), std('c', '2026-12-10'), std('d', '2026-12-11'), std('e', '2026-12-14')];
+    var r = run(shifts);
+    none(r.flags, 'reduced-weekly-rest'); none(r.flags, 'weekly-rest-pair');
+    eq(r.weeklyRests.filter(function (w) { return w.weekStart === '2026-12-07'; })[0].kind, 'regular');
+  });
+  test('time after the final shift counts as a regular weekly rest', function () {
+    var w = run([std('a', '2026-12-08')]).weeklyRests;
+    eq(w.length, 1); eq(w[0].kind, 'regular');
+  });
+  test('a shift added in the middle can turn a later shift red', function () {
+    var base = [std('a', '2026-12-08'), std('b', '2026-12-09')];
+    none(run(base).flags, 'daily-rest');
+    var f = run(base.concat([s('x', '2026-12-08', '16:00', '02:00', 300)])).flags;
+    has(f, 'daily-rest', 'breach', 'b');
+  });
+})();

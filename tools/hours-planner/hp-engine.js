@@ -97,9 +97,71 @@
       }
     });
 
+    // ---- Rest rules ---------------------------------------------------------------------------
+    // A gap of 24h or more splits the timeline into runs and is a weekly-rest candidate. Shorter gaps are
+    // daily rests, judged on the rest inside the 24-hour window that opens at the earlier shift's start.
+    // Blank days are rest, so time after the last shift counts as a regular weekly rest; before the first
+    // shift a regular weekly rest is assumed to have just ended.
+    var MIN = 60000, runs = [], cur = null, cands = [];
+    function newRun() { cur = { items: [], reduced: 0 }; runs.push(cur); }
+    list.forEach(function (it, i) {
+      if (i === 0) newRun();
+      cur.items.push(it);
+      var next = list[i + 1];
+      if (!next) return;
+      var gap = (next.startMs - it.endMs) / MIN;
+      if (gap < 0) {
+        flag(it, 'breach', 'overlap', 'This shift overlaps the next one. Change the end time or the next start time.');
+        return;
+      }
+      if (gap >= LIMITS.weeklyReduced) {
+        cands.push({ it: it, startMs: it.endMs, endMs: next.startMs, mins: gap });
+        newRun();
+        return;
+      }
+      var rest = (Math.min(it.startMs + 24 * 60 * MIN, next.startMs) - it.endMs) / MIN;
+      if (rest < LIMITS.restReduced) {
+        flag(next, 'breach', 'daily-rest', 'Only ' + hm(Math.max(0, Math.round(rest))) + ' of rest in the 24 hours after the previous shift started; the minimum is 9h (11h normally). Start this shift later or shorten the one before.');
+      } else if (rest < LIMITS.restRegular) {
+        cur.reduced++;
+        flag(next, 'warn', 'reduced-daily-rest', 'Reduced daily rest of ' + hm(Math.round(rest)) + ' (normal is 11h). Allowed up to three times between weekly rests.');
+        if (cur.reduced > LIMITS.reducedPerRun) flag(next, 'breach', 'reduced-daily-rest-count', 'This is reduced daily rest number ' + cur.reduced + ' since the last weekly rest; only three are allowed. Give this driver 11h rest here.');
+      }
+    });
+    runs.forEach(function (r) {
+      var limit = r.items[0].startMs + LIMITS.runHours * 60 * MIN;
+      for (var k = 0; k < r.items.length; k++) {
+        if (r.items[k].endMs > limit) {
+          flag(r.items[k], 'breach', 'run-limit', 'Working this far after the last weekly rest means the next one would start more than 144 hours (six days) after it. Give a weekly rest of at least 24h before this shift.');
+          break;
+        }
+      }
+    });
+    if (list.length) cands.push({ it: list[list.length - 1], startMs: list[list.length - 1].endMs, endMs: null, mins: Infinity });
+
+    // Each fixed week has one designated weekly rest: the longest candidate that starts in it.
+    var designated = {};
+    cands.forEach(function (c) {
+      var wk = weekStart(fmt(new Date(c.startMs)));
+      if (!designated[wk] || c.mins > designated[wk].mins) designated[wk] = c;
+    });
+    var weeklyRests = Object.keys(designated).sort().map(function (wk) {
+      var c = designated[wk];
+      return { weekStart: wk, startMs: c.startMs, endMs: c.endMs, kind: c.mins >= LIMITS.weeklyRegular ? 'regular' : 'reduced', _c: c };
+    });
+    weeklyRests.forEach(function (w, i) {
+      if (w.kind !== 'reduced') return;
+      flag(w._c.it, 'warn', 'reduced-weekly-rest', 'Reduced weekly rest (under 45h). The shortfall must be made up with an equal block of rest before the end of the third following week.');
+      var prev = weeklyRests[i - 1];
+      if (prev && prev.kind === 'reduced' && prev.weekStart === addDays(w.weekStart, -7)) {
+        flag(w._c.it, 'breach', 'weekly-rest-pair', 'Two reduced weekly rests in a row. In any two consecutive weeks at least one must be a full 45 hours. Extend one of them.');
+      }
+    });
+    weeklyRests.forEach(function (w) { delete w._c; });
+
     flags.sort(function (a, b) { return a._t - b._t; });
     flags.forEach(function (f) { delete f._t; });
-    return { flags: flags, weeks: weeks };
+    return { flags: flags, weeks: weeks, weeklyRests: weeklyRests };
   }
 
   window.HoursPlannerEngine = { LIMITS: LIMITS, addDays: addDays, weekStart: weekStart, interval: interval, analyse: analyse };
