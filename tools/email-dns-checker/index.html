@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email &amp; DNS Health Checker — Nick Williams</title>
+<meta name="description" content="Check a domain's MX, SPF, DKIM and DMARC records and its DNS basics, with every result explained in plain English and a note on what to fix first. Runs in your browser.">
+
+<link rel="canonical" href="https://builtbynick.co.uk/tools/email-dns-checker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nick Williams">
+<meta property="og:title" content="Email &amp; DNS Health Checker">
+<meta property="og:description" content="Check a domain's MX, SPF, DKIM and DMARC records, explained in plain English, with what to fix first. Runs in your browser.">
+<meta property="og:url" content="https://builtbynick.co.uk/tools/email-dns-checker/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Email &amp; DNS Health Checker">
+<meta name="twitter:description" content="Check a domain's MX, SPF, DKIM and DMARC records, explained in plain English, with what to fix first. Runs in your browser.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="edc.css">
+<link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+</head>
+<body>
+
+<header class="tool-topbar no-print">
+  <div class="wrap tool-topbar-inner">
+    <a href="../../" class="brand">Nick Williams</a>
+    <span class="pill tool-live-pill"><span class="dot"></span>Looks up public DNS records only — nothing else leaves your browser</span>
+    <a class="btn btn-primary btn-small" href="../../#work">More tools →</a>
+  </div>
+</header>
+
+<main class="wrap edc-shell">
+
+  <div class="edc-intro no-print">
+    <a href="../../#work" class="back-link">← Back to the portfolio</a>
+    <span class="eyebrow">Email &amp; DNS Health Checker</span>
+    <h1>Is your domain's email set up properly?</h1>
+    <p class="lede">Type in a domain and see whether its mail servers, SPF, DKIM and DMARC records are in good shape, and whether the DNS underneath is sound. Every result is explained in plain English, with what to fix first. It reads public records only, so there is nothing to install and nothing to sign in to.</p>
+  </div>
+
+  <form class="edc-card edc-form no-print" id="edc-form" autocomplete="off">
+    <div class="edc-form-row">
+      <div class="edc-field">
+        <label for="edc-domain">Domain or email address</label>
+        <input type="text" id="edc-domain" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="example.co.uk or name@example.co.uk" required>
+      </div>
+      <button type="submit" class="btn btn-primary" id="edc-go">Check domain</button>
+    </div>
+    <details class="edc-adv">
+      <summary>Know your DKIM selector? Add it for a more exact check</summary>
+      <div class="edc-field">
+        <label for="edc-selector">DKIM selector</label>
+        <input type="text" id="edc-selector" autocapitalize="off" spellcheck="false" placeholder="e.g. google or selector1">
+        <small>DKIM keys sit under a name your mail provider chose. Without one, the checker tries about thirty common names.</small>
+      </div>
+    </details>
+    <div class="edc-recent" id="edc-recent" hidden>
+      <span>Recent:</span>
+      <span id="edc-recent-list"></span>
+    </div>
+  </form>
+
+  <div id="edc-status" class="edc-status" role="status" aria-live="polite" hidden></div>
+  <div id="edc-results" hidden>
+    <div class="edc-summary" id="edc-summary"></div>
+    <div class="edc-actions no-print">
+      <button type="button" class="btn btn-secondary btn-small" id="edc-copy">Copy report</button>
+      <button type="button" class="btn btn-secondary btn-small" id="edc-link">Copy link to this check</button>
+      <button type="button" class="btn btn-secondary btn-small" id="edc-print">Print</button>
+    </div>
+    <div id="edc-groups"></div>
+  </div>
+
+  <section class="edc-about no-print" id="edc-about">
+    <h2>What this does, and what it can't</h2>
+    <ul>
+      <li><strong>How it looks things up.</strong> Your browser asks Cloudflare's public DNS service (with Google's as a back-up) for the domain's records, so the domain name you type is sent to them. Nothing else is, and nothing is stored apart from your last few domains, in this browser.</li>
+      <li><strong>DKIM.</strong> A DKIM key sits under a name that only your mail provider knows. The checker tries the common ones and tells you plainly if it can't find any.</li>
+      <li><strong>MTA-STS.</strong> It checks the DNS record, but a browser can't fetch the policy file, so it gives you the link to open it yourself.</li>
+      <li><strong>What it doesn't test.</strong> It does not connect to your mail servers, check blocklists or send a test message. Treat it as a first look at the records, not a full audit.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="site-footer no-print">
+  <div class="wrap">
+    <p class="copyright">© <span id="year">2026</span> Nick Williams. Built with Claude Code.</p>
+    <ul class="footer-links">
+      <li><a href="https://www.linkedin.com/in/nick-williams-2835b914">LinkedIn</a></li>
+      <li><a href="https://github.com/RNDnick">GitHub</a></li>
+      <li><a href="mailto:nick@builtbynick.co.uk">Email</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../shared/main.js"></script>
+<script src="edc.js"></script>
+</body>
+</html>

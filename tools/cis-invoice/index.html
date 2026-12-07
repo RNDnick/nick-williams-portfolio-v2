@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIS &amp; Invoice Tool — Nick Williams</title>
+<meta name="description" content="Build a clean invoice for construction work: CIS deduction at 20%, 30% or 0%, VAT or the domestic reverse charge, a net-payable figure, a saved invoice list and a tax-year CIS total. Runs in your browser.">
+
+<!-- TODO: update once a custom domain is live -->
+<link rel="canonical" href="https://builtbynick.co.uk/tools/cis-invoice/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nick Williams">
+<meta property="og:title" content="CIS &amp; Invoice Tool">
+<meta property="og:description" content="Invoices for construction work with the CIS deduction and VAT (or the reverse charge) worked out for you. Runs in your browser.">
+<meta property="og:url" content="https://builtbynick.co.uk/tools/cis-invoice/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="CIS &amp; Invoice Tool">
+<meta name="twitter:description" content="Invoices for construction work with the CIS deduction and VAT (or the reverse charge) worked out for you. Runs in your browser.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared/style.css">
+<!-- Shares the layout, form and invoice-preview styles of the Job Quote Calculator -->
+<link rel="stylesheet" href="../job-quote-calculator/quote.css">
+<link rel="stylesheet" href="cis.css">
+<link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+</head>
+<body>
+
+<header class="tool-topbar no-print">
+  <div class="wrap tool-topbar-inner">
+    <a href="../../" class="brand">Nick Williams</a>
+    <span class="pill tool-live-pill"><span class="dot"></span>Runs entirely in your browser — nothing is sent anywhere</span>
+    <a class="btn btn-primary btn-small" href="../../#work">More tools →</a>
+  </div>
+</header>
+
+<main class="wrap quote-shell">
+
+  <div class="quote-intro no-print">
+    <a href="../../#work" class="back-link">← Back to the portfolio</a>
+    <span class="eyebrow">CIS &amp; Invoice Tool</span>
+    <h1>Invoice with the CIS and VAT worked out</h1>
+    <p class="lede">Split your work into labour, materials and plant, pick your CIS rate and VAT treatment, and see exactly what you invoice and what you'll actually be paid. Save invoices, mark them paid, and keep a running CIS total for your tax return.</p>
+  </div>
+
+  <div class="quote-layout">
+
+    <form class="quote-card quote-form no-print" id="inv-form" autocomplete="off">
+
+      <fieldset class="quote-fieldset">
+        <legend>Your business</legend>
+        <div class="quote-field-group">
+          <label for="biz-name">Business name</label>
+          <input type="text" id="biz-name" placeholder="Your name or trading name">
+        </div>
+        <div class="quote-field-group">
+          <label for="biz-address">Address and contact details</label>
+          <textarea id="biz-address" placeholder="Address, phone, email"></textarea>
+        </div>
+        <div class="quote-field-row">
+          <div class="quote-field-group">
+            <label for="biz-utr">UTR (optional)</label>
+            <input type="text" id="biz-utr" placeholder="10 digits">
+          </div>
+          <div class="quote-field-group">
+            <label for="biz-vat">VAT number (if registered)</label>
+            <input type="text" id="biz-vat" placeholder="GB123456789">
+          </div>
+        </div>
+        <div class="quote-field-group">
+          <label for="biz-payment">Payment details</label>
+          <textarea id="biz-payment" placeholder="Account name, sort code, account number"></textarea>
+        </div>
+        <p class="cis-saved-note">Your business details are remembered in this browser so you don't retype them.</p>
+      </fieldset>
+
+      <fieldset class="quote-fieldset">
+        <legend>Customer and job</legend>
+        <div class="quote-field-group">
+          <label for="cust-name">Customer</label>
+          <input type="text" id="cust-name" placeholder="Contractor or customer name">
+        </div>
+        <div class="quote-field-group">
+          <label for="cust-address">Customer address</label>
+          <textarea id="cust-address" placeholder="Address for the invoice"></textarea>
+        </div>
+        <div class="quote-field-group">
+          <label for="job-ref">Job, site or PO reference</label>
+          <input type="text" id="job-ref" placeholder="e.g. 14 Mill Lane, kitchen fit-out">
+        </div>
+        <div class="quote-field-row">
+          <div class="quote-field-group">
+            <label for="inv-number">Invoice no.</label>
+            <input type="text" id="inv-number">
+          </div>
+          <div class="quote-field-group">
+            <label for="inv-date">Invoice date</label>
+            <input type="date" id="inv-date">
+          </div>
+        </div>
+        <div class="quote-field-group cis-terms">
+          <label for="inv-terms">Pay within (days)</label>
+          <input type="number" id="inv-terms" min="0" max="365" value="14">
+        </div>
+      </fieldset>
+
+      <fieldset class="quote-fieldset">
+        <legend>Work</legend>
+        <p class="cis-saved-note">Each line: description, type, then quantity × unit price (hours × rate, or items × cost).</p>
+        <div class="inv-lines" id="inv-lines"></div>
+        <button type="button" class="btn btn-secondary btn-small" id="add-line-btn">+ Add line</button>
+        <p class="cis-saved-note">Only <strong>Labour</strong> is charged CIS. Materials you paid for, plant hire, and fuel and consumables are taken off before the deduction.</p>
+      </fieldset>
+
+      <fieldset class="quote-fieldset">
+        <legend>VAT and CIS</legend>
+        <div class="quote-field-group">
+          <label for="vat-mode">VAT</label>
+          <select id="vat-mode"></select>
+        </div>
+        <div class="quote-field-group">
+          <label for="cis-status">CIS deduction rate</label>
+          <select id="cis-status"></select>
+        </div>
+        <div class="cis-hints" id="cis-hints" role="status" aria-live="polite"></div>
+        <div class="quote-field-group">
+          <label for="inv-notes">Notes (optional)</label>
+          <textarea id="inv-notes" placeholder="Anything extra for the invoice"></textarea>
+        </div>
+      </fieldset>
+
+    </form>
+
+    <div class="quote-card quote-preview-card">
+      <div class="quote-preview-header no-print">
+        <span class="quote-preview-label" id="edit-label">New invoice</span>
+        <div class="quote-preview-actions">
+          <button type="button" class="btn btn-secondary btn-small" id="copy-btn">Copy as text</button>
+          <button type="button" class="btn btn-secondary btn-small" id="print-btn">Print / Save as PDF</button>
+          <button type="button" class="btn btn-primary btn-small" id="save-btn">Save invoice</button>
+        </div>
+      </div>
+      <div class="quote-preview" id="inv-preview"></div>
+    </div>
+
+  </div>
+
+  <section class="quote-card cis-saved no-print" aria-labelledby="saved-heading">
+    <div class="cis-saved-head">
+      <h2 id="saved-heading">Your invoices</h2>
+      <div class="cis-saved-actions">
+        <button type="button" class="btn btn-secondary btn-small" id="new-btn">New invoice</button>
+        <button type="button" class="btn btn-secondary btn-small" id="csv-btn">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="cis-year">
+      <div class="quote-field-group cis-year-pick">
+        <label for="tax-year">Tax year</label>
+        <select id="tax-year"></select>
+      </div>
+      <dl class="cis-year-stats" id="year-stats"></dl>
+    </div>
+
+    <div class="cis-table-wrap">
+      <table class="cis-table" id="saved-table">
+        <thead>
+          <tr><th>No.</th><th>Date</th><th>Customer</th><th class="num">Invoice total</th><th class="num">CIS</th><th class="num">Net payable</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr>
+        </thead>
+        <tbody id="saved-body"></tbody>
+      </table>
+    </div>
+    <p class="cis-empty" id="saved-empty">No saved invoices yet. Fill in the form and choose “Save invoice”.</p>
+    <p class="cis-saved-note">Invoices are saved in this browser only. Export a CSV now and then as a backup, because clearing your browser data removes them. A figure here is a record of what you invoiced; your contractor's payment and deduction statement is the official record of CIS taken.</p>
+  </section>
+
+  <section class="quote-card cis-guide no-print" aria-labelledby="guide-heading">
+    <h2 id="guide-heading">How this works</h2>
+    <details>
+      <summary>What the CIS deduction is worked out on</summary>
+      <p>Your contractor takes 20% (registered), 30% (not registered) or 0% (gross payment status) off what they pay you, and pays it to HMRC as an advance towards your tax and National Insurance. The deduction isn't taken on the whole invoice. GOV.UK says to start with the invoice total and take away the VAT, then amounts you paid for: plant hire for the job, consumables and fuel (other than for travelling), prefabricated or manufactured materials, and materials you paid for directly. The contractor can ask for receipts, and if they can't get evidence they estimate the materials. This tool applies the rate to the lines you mark as <strong>Labour</strong>.</p>
+      <p>Your contractor should give you a payment and deduction statement within 14 days of the end of each tax month (the 6th to the 5th). Keep them. The tax deducted is counted against your bill when you file your return.</p>
+    </details>
+    <details>
+      <summary>VAT, and when the reverse charge applies</summary>
+      <p>You must use the <strong>domestic reverse charge</strong> if you're VAT registered, your customer is VAT registered and reports payments under CIS, the work is standard or reduced rated, you're not an employment business supplying staff, and the customer hasn't told you in writing that they're an end user. The invoice then shows no VAT added. It says the reverse charge applies and that the customer must account for the VAT (for example “VAT Act 1994 Section 55A applies” or “Customer to pay the VAT to HMRC”), with the VAT rate or amount. Materials supplied with the work are part of the same supply, so the whole invoice is reverse charged. Splitting labour and materials into separate invoices doesn't avoid it.</p>
+      <p>If the customer is an end user, a homeowner, or not VAT registered, charge VAT normally if you're registered. If you're not VAT registered, choose “Not VAT registered”.</p>
+    </details>
+    <details>
+      <summary>Not tax or VAT advice</summary>
+      <p>This is a calculator and invoice maker, not advice. Rules and rates change, and your situation may differ. This was checked against GOV.UK in December 2026. Confirm anything that matters with HMRC or an accountant:
+        <a href="https://www.gov.uk/what-you-must-do-as-a-cis-contractor/make-deductions-and-pay-subcontractors" rel="noopener">how deductions are made</a>,
+        <a href="https://www.gov.uk/what-you-must-do-as-a-cis-subcontractor/getting-paid" rel="noopener">getting paid as a subcontractor</a>,
+        <a href="https://www.gov.uk/guidance/how-to-use-the-vat-reverse-charge-if-you-supply-building-and-construction-services" rel="noopener">the VAT reverse charge for suppliers</a>.</p>
+    </details>
+    <p class="cis-saved-note">Want invoices, quotes and clients all in one place? The <a href="../tradesman-crm/">Tradesman CRM</a> is built for that.</p>
+  </section>
+
+</main>
+
+<footer class="site-footer no-print">
+  <div class="wrap">
+    <p class="copyright">© <span id="year">2026</span> Nick Williams. Built with Claude Code.</p>
+    <ul class="footer-links">
+      <li><a href="https://www.linkedin.com/in/nick-williams-2835b914">LinkedIn</a></li>
+      <li><a href="https://github.com/RNDnick">GitHub</a></li>
+      <li><a href="mailto:nick@builtbynick.co.uk">Email</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../shared/main.js"></script>
+<script src="cis.js"></script>
+</body>
+</html>

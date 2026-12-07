@@ -259,7 +259,7 @@ function build() {
   fs.rmSync(DIST_DIR, { recursive: true, force: true });
   fs.mkdirSync(path.join(DIST_DIR, 'blog'), { recursive: true });
 
-  for (const entry of ['css', 'js', 'assets', 'data']) {
+  for (const entry of ['css', 'js', 'assets', 'data', 'tools']) {
     const src = path.join(ROOT, entry);
     if (fs.existsSync(src)) copyRecursive(src, path.join(DIST_DIR, entry));
   }
@@ -317,7 +317,8 @@ function build() {
 
   // --- robots.txt + sitemap.xml ----------------------------------------------
   fs.writeFileSync(path.join(DIST_DIR, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
-  const urls = [`${SITE_URL}/`, `${SITE_URL}/blog/`, ...posts.map((p) => `${SITE_URL}/blog/${p.slug}.html`)];
+  const toolDirs = fs.readdirSync(path.join(ROOT, 'tools'), { withFileTypes: true }).filter((d) => d.isDirectory() && fs.existsSync(path.join(ROOT, 'tools', d.name, 'index.html'))).map((d) => d.name).sort();
+  const urls = [`${SITE_URL}/`, `${SITE_URL}/blog/`, ...posts.map((p) => `${SITE_URL}/blog/${p.slug}.html`), ...toolDirs.map((n) => `${SITE_URL}/tools/${n}/`)];
   fs.writeFileSync(
     path.join(DIST_DIR, 'sitemap.xml'),
     ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls.map((u) => `  <url><loc>${u}</loc></url>`), '</urlset>', ''].join('\n')

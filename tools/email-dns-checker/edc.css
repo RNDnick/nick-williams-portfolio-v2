@@ -1,0 +1,179 @@
+/* Email & DNS Health Checker — extends the shared design tokens from css/style.css */
+
+.edc-shell { padding: 40px 24px 96px; max-width: 920px; }
+.edc-shell > * { max-width: 920px; margin-left: auto; margin-right: auto; }
+
+.edc-intro { max-width: 68ch; margin: 0 auto 32px; text-align: center; }
+.edc-intro .back-link, .edc-intro .eyebrow { display: block; }
+.edc-intro h1 { font-size: 32px; margin: 10px 0 14px; }
+.edc-intro .lede { font-size: 15.5px; margin: 0 auto; }
+
+.edc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+/* ---------- form ---------- */
+.edc-form-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.edc-field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 280px; }
+.edc-field label { font-size: 13px; font-weight: 600; color: var(--text); }
+.edc-field small { font-size: 12.5px; color: var(--text-muted); }
+.edc-field input {
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.edc-field input:focus { outline: none; border-color: var(--accent); }
+.edc-form .btn { height: 48px; }
+.edc-form .btn:disabled { opacity: .6; cursor: progress; }
+
+.edc-adv { margin-top: 14px; font-size: 14px; }
+.edc-adv summary { cursor: pointer; color: var(--accent-dark); font-weight: 600; }
+.edc-adv .edc-field { margin-top: 12px; max-width: 420px; }
+
+.edc-recent { margin-top: 14px; font-size: 13px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.edc-recent[hidden] { display: none; }
+.edc-chip {
+  font: inherit; font-size: 13px; font-weight: 600;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 12px;
+  cursor: pointer;
+}
+.edc-chip:hover { border-color: var(--accent); color: var(--accent-dark); }
+
+.edc-status { text-align: center; color: var(--text-muted); padding: 18px; font-size: 15px; }
+.edc-status[hidden] { display: none; }
+.edc-status.bad { color: #B3261E; font-weight: 600; }
+
+/* ---------- summary ---------- */
+.edc-banner {
+  display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--text-muted);
+  border-radius: var(--radius-lg);
+  padding: 22px 26px;
+  margin-bottom: 16px;
+}
+.edc-banner.pass { border-left-color: #2E7D46; }
+.edc-banner.warn { border-left-color: #B45309; }
+.edc-banner.fail { border-left-color: #B3261E; }
+.edc-banner-domain { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+.edc-banner h2 { font-size: 26px; margin: 4px 0 4px; }
+.edc-banner p { font-size: 14.5px; }
+.edc-banner-main { flex: 1 1 320px; min-width: 0; }
+.edc-counts { display: flex; gap: 10px; }
+.edc-count { display: flex; flex-direction: column; align-items: center; min-width: 78px; padding: 8px 10px; border-radius: var(--radius-sm); font-size: 12.5px; background: var(--placeholder-bg); color: var(--text-muted); }
+.edc-count b { font-family: var(--font-head); font-size: 24px; color: var(--text); line-height: 1.1; }
+.edc-count.fail { background: #FBEAE9; color: #B3261E; }
+.edc-count.fail b { color: #B3261E; }
+.edc-count.warn { background: #FDF0DA; color: #B45309; }
+.edc-count.warn b { color: #B45309; }
+.edc-count.pass { background: #E1F2E4; color: #2E7D46; }
+.edc-count.pass b { color: #2E7D46; }
+
+.edc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+
+/* ---------- checks ---------- */
+.edc-group { padding: 0; margin-bottom: 28px; }
+.edc-group h3 { font-size: 20px; }
+.edc-group-blurb { font-size: 14px; color: var(--text-muted); margin: 2px 0 12px; }
+
+.edc-check {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: 10px;
+  break-inside: avoid;
+}
+.edc-check.pass { border-left-color: #2E7D46; }
+.edc-check.warn { border-left-color: #B45309; }
+.edc-check.fail { border-left-color: #B3261E; }
+.edc-check.info { border-left-color: #8A8E96; }
+.edc-check-head { display: flex; gap: 14px; align-items: flex-start; padding: 16px 20px; }
+.edc-check-head h4 { font-size: 16.5px; }
+.edc-check-head p { font-size: 14.5px; color: var(--text-secondary); margin-top: 2px; }
+
+.edc-badge {
+  flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  font-weight: 700; font-size: 15px; line-height: 1;
+  background: var(--placeholder-bg); color: var(--text-muted);
+}
+.edc-badge.pass { background: #E1F2E4; color: #2E7D46; }
+.edc-badge.warn { background: #FDF0DA; color: #B45309; }
+.edc-badge.fail { background: #FBEAE9; color: #B3261E; }
+.edc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.edc-card-body { padding: 0 20px 18px 62px; }
+.edc-why { font-size: 14px; color: var(--text-muted); margin-bottom: 10px; }
+.edc-points { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.edc-points li { display: flex; gap: 10px; font-size: 14.5px; color: var(--text-secondary); }
+.edc-dot {
+  flex: none; width: 20px; height: 20px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; margin-top: 1px;
+  background: var(--placeholder-bg); color: var(--text-muted);
+}
+.edc-points li.pass .edc-dot { background: #E1F2E4; color: #2E7D46; }
+.edc-points li.warn .edc-dot { background: #FDF0DA; color: #B45309; }
+.edc-points li.fail .edc-dot { background: #FBEAE9; color: #B3261E; }
+.edc-fix { background: var(--bg); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 14.5px; margin-bottom: 10px; }
+.edc-fix strong { display: block; color: var(--text); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+.edc-note { font-size: 13.5px; color: var(--text-muted); margin-bottom: 10px; }
+.edc-note a { color: var(--accent-dark); text-decoration: underline; }
+.edc-records { font-size: 13px; }
+.edc-records summary { cursor: pointer; color: var(--accent-dark); font-weight: 600; }
+.edc-records code {
+  display: block; margin-top: 6px; padding: 8px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  overflow-wrap: anywhere; color: var(--text);
+}
+
+/* ---------- about ---------- */
+.edc-about { margin-top: 40px; padding: 0; }
+.edc-about h2 { font-size: 20px; margin-bottom: 10px; }
+.edc-about ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14.5px; }
+.edc-about strong { color: var(--text); }
+
+@media (max-width: 640px) {
+  .edc-card-body { padding-left: 20px; }
+  .edc-counts { width: 100%; }
+  .edc-count { flex: 1; }
+  .edc-form .btn { width: 100%; }
+}
+
+/* Example mode (?example): compact so the summary and first checks fit the card screenshot */
+.edc-example .edc-intro, .edc-example .edc-about, .edc-example .edc-actions, .edc-example .edc-recent { display: none; }
+.edc-example .edc-shell { padding-top: 14px; }
+.edc-example .edc-card { padding: 14px 18px; margin-bottom: 14px; }
+.edc-example .edc-adv { display: none; }
+.edc-example .edc-banner { padding: 14px 22px; }
+.edc-example .edc-banner h2 { font-size: 22px; margin: 2px 0; }
+.edc-example .edc-card-body { display: none; }
+.edc-example .edc-check-head { padding: 10px 16px; }
+.edc-example .edc-check { margin-bottom: 7px; }
+.edc-example .edc-group { margin-bottom: 16px; }
+.edc-example .edc-group-blurb { display: none; }
+.edc-example .edc-group h3 { font-size: 17px; margin-bottom: 6px; }
+
+/* ---------- print ---------- */
+@media print {
+  .no-print { display: none !important; }
+  body, .edc-shell { background: #fff !important; padding: 0 !important; }
+  .edc-banner, .edc-check { border-color: #999; }
+  .edc-records code { border: 0; padding: 2px 0; }
+}

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subnet &amp; CIDR Calculator — Nick Williams</title>
+<meta name="description" content="Work out the network address, broadcast address, usable host range and subnet mask from an IP and CIDR prefix — instantly, in the browser.">
+
+<!-- TODO: update once a custom domain is live -->
+<link rel="canonical" href="https://builtbynick.co.uk/tools/subnet-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nick Williams">
+<meta property="og:title" content="Subnet & CIDR Calculator">
+<meta property="og:description" content="Work out the network address, broadcast address, usable host range and subnet mask from an IP and CIDR prefix — instantly, in the browser.">
+<meta property="og:url" content="https://builtbynick.co.uk/tools/subnet-calculator/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Subnet & CIDR Calculator">
+<meta name="twitter:description" content="Work out the network address, broadcast address, usable host range and subnet mask from an IP and CIDR prefix — instantly, in the browser.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="subnet.css">
+<link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+</head>
+<body>
+
+<header class="tool-topbar">
+  <div class="wrap tool-topbar-inner">
+    <a href="../../" class="brand">Nick Williams</a>
+    <span class="pill tool-live-pill"><span class="dot"></span>Runs entirely in your browser — nothing is sent anywhere</span>
+    <a class="btn btn-primary btn-small" href="../../#work">More tools →</a>
+  </div>
+</header>
+
+<main class="wrap subnet-shell">
+
+  <div class="subnet-intro">
+    <a href="../../#work" class="back-link">← Back to the portfolio</a>
+    <span class="eyebrow">Subnet &amp; CIDR Calculator</span>
+    <h1>Work out a subnet in seconds</h1>
+    <p class="lede">Enter an IP address and a CIDR prefix (or paste both together, like <code>192.168.1.10/24</code>) to get the network address, broadcast address, usable host range and subnet mask — no maths, no scrap paper.</p>
+  </div>
+
+  <div class="subnet-card">
+    <form class="subnet-form" id="subnet-form" novalidate>
+      <div class="field field-ip">
+        <label for="ip-input">IP address</label>
+        <input type="text" id="ip-input" name="ip" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="192.168.1.10" value="192.168.1.10">
+      </div>
+      <div class="field field-prefix">
+        <label for="prefix-input">Prefix length</label>
+        <div class="prefix-input-wrap">
+          <span class="prefix-slash">/</span>
+          <input type="number" id="prefix-input" name="prefix" min="0" max="32" step="1" value="24">
+        </div>
+      </div>
+    </form>
+
+    <p class="subnet-error" id="subnet-error" role="alert" hidden></p>
+
+    <div class="subnet-results" id="subnet-results">
+      <div class="cidr-summary">
+        <span class="cidr-summary-label">CIDR notation</span>
+        <div class="cidr-summary-row">
+          <span class="cidr-summary-value" id="cidr-summary-value">—</span>
+          <button type="button" class="copy-btn" id="copy-btn">Copy</button>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-item">
+          <span class="stat-label">Network address</span>
+          <span class="stat-value" id="stat-network">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Broadcast address</span>
+          <span class="stat-value" id="stat-broadcast">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Subnet mask</span>
+          <span class="stat-value" id="stat-mask">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Wildcard mask</span>
+          <span class="stat-value" id="stat-wildcard">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">First usable host</span>
+          <span class="stat-value" id="stat-first">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Last usable host</span>
+          <span class="stat-value" id="stat-last">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Usable hosts</span>
+          <span class="stat-value" id="stat-usable">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Total addresses</span>
+          <span class="stat-value" id="stat-total">—</span>
+        </div>
+      </div>
+
+      <div class="binary-view">
+        <span class="binary-view-label">Binary breakdown</span>
+        <div class="binary-octets" id="binary-octets"></div>
+        <div class="binary-boundary-labels" id="binary-boundary-labels"></div>
+      </div>
+
+      <div class="range-block">
+        <span class="range-block-label">Usable range</span>
+        <div class="range-track">
+          <div class="range-track-fill" id="range-fill"></div>
+          <span class="range-dot range-dot-start" id="range-dot-start"></span>
+          <span class="range-dot range-dot-end" id="range-dot-end"></span>
+        </div>
+        <div class="range-endpoints">
+          <span id="range-label-start">—</span>
+          <span id="range-label-end">—</span>
+        </div>
+      </div>
+
+      <p class="subnet-note" id="subnet-note" hidden></p>
+    </div>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="copyright">© <span id="year">2026</span> Nick Williams. Built with Claude Code.</p>
+    <ul class="footer-links">
+      <li><a href="https://www.linkedin.com/in/nick-williams-2835b914">LinkedIn</a></li>
+      <li><a href="https://github.com/RNDnick">GitHub</a></li>
+      <li><a href="mailto:nick@builtbynick.co.uk">Email</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../shared/main.js"></script>
+<script src="subnet.js"></script>
+</body>
+</html>

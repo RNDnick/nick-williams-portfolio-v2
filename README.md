@@ -6,10 +6,13 @@ HTML/CSS/JS with no framework and no dependencies. The only build step is a
 small Node script that turns `posts/*.md` into pages, and GitHub Actions runs
 it on every push.
 
-The original site is still live at
-[nick-williams-portfolio](https://github.com/RNDnick/nick-williams-portfolio).
-The tool cards here link to the tools hosted there (and to SafeCouple, StageFlow and
-SubsPaid), so nothing is duplicated.
+The tools themselves now live in this repo under `tools/<name>/` and are served at
+`builtbynick.co.uk/tools/<name>/`. They share one stylesheet and script in
+`tools/shared/`. The original site
+([nick-williams-portfolio](https://github.com/RNDnick/nick-williams-portfolio)) is frozen;
+its old tool addresses forward here. SafeCouple, StageFlow, SubsPaid and the two
+embedded apps (IT Service Desk and Tradesman CRM) are separate projects and stay where
+they are.
 
 ## What's in it
 
@@ -31,6 +34,8 @@ js/main.js                  Theme, reveals, tilt, counters, etc.
 js/shader.js                Hero WebGL shader
 js/palette.js               Command palette
 data/commands.json          Palette entries (tools, sections); posts are added by the build
+tools/<name>/               One folder per tool (index.html plus its own css/js)
+tools/shared/               Stylesheet and script the tool pages share
 assets/images/screens/      Tool screenshots on the cards
 assets/images/og.png        Social share image (scripts/og.html is its source)
 posts/*.md                  Blog posts

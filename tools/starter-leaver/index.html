@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starter &amp; Leaver Checklist Builder — Nick Williams</title>
+<meta name="description" content="Pick the systems and kit someone uses, and get a dated, tick-off checklist for setting them up or removing their access. Print it, copy it or keep it in your browser. No account needed.">
+
+<link rel="canonical" href="https://builtbynick.co.uk/tools/starter-leaver/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nick Williams">
+<meta property="og:title" content="Starter &amp; Leaver Checklist Builder">
+<meta property="og:description" content="Pick the systems, get a dated access checklist for a new starter or a leaver. Print it, copy it or keep it in your browser.">
+<meta property="og:url" content="https://builtbynick.co.uk/tools/starter-leaver/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Starter &amp; Leaver Checklist Builder">
+<meta name="twitter:description" content="Pick the systems, get a dated access checklist for a new starter or a leaver. Print it, copy it or keep it in your browser.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="sl.css">
+<link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+</head>
+<body>
+
+<header class="tool-topbar no-print">
+  <div class="wrap tool-topbar-inner">
+    <a href="../../" class="brand">Nick Williams</a>
+    <span class="pill tool-live-pill"><span class="dot"></span>Stored only in this browser — nothing is sent anywhere</span>
+    <a class="btn btn-primary btn-small" href="../../#work">More tools →</a>
+  </div>
+</header>
+
+<main class="wrap sl-shell">
+
+  <div class="sl-intro no-print">
+    <a href="../../#work" class="back-link">← Back to the portfolio</a>
+    <span class="eyebrow">Starter &amp; Leaver Checklist Builder</span>
+    <h1>Never forget a login again</h1>
+    <p class="lede">Choose whether someone is joining or leaving, tick the systems and kit they use, and get a dated checklist: what to set up before day one, or what to switch off and when. Tick tasks off as you go, print it for the file, or copy it into a ticket. It is saved in this browser only.</p>
+  </div>
+
+  <!-- ===== Home: saved checklists ===== -->
+  <section id="view-home" class="sl-view">
+    <div class="sl-home-head no-print">
+      <h2>Your checklists</h2>
+      <div class="sl-home-actions">
+        <button type="button" class="btn btn-primary btn-small" id="new-starter-btn">+ New starter</button>
+        <button type="button" class="btn btn-secondary btn-small" id="new-leaver-btn">+ New leaver</button>
+      </div>
+    </div>
+    <div id="saved-list" class="sl-saved"></div>
+    <p class="sl-empty" id="saved-empty" hidden>Nothing here yet. Start with a new starter or a new leaver above.</p>
+    <p class="sl-note no-print">Checklists live in this browser's storage. Clearing your browser data removes them, so print or copy anything you need to keep as a record.</p>
+  </section>
+
+  <!-- ===== Builder ===== -->
+  <section id="view-build" class="sl-view" hidden>
+    <form class="sl-card" id="build-form" autocomplete="off">
+      <div class="sl-build-head">
+        <h2 id="build-title">New starter checklist</h2>
+        <div class="sl-seg" role="group" aria-label="Checklist type">
+          <button type="button" class="sl-seg-btn" data-mode="starter">Starter</button>
+          <button type="button" class="sl-seg-btn" data-mode="leaver">Leaver</button>
+        </div>
+      </div>
+
+      <fieldset class="sl-fieldset">
+        <legend>Who and when</legend>
+        <div class="sl-grid">
+          <div class="sl-field">
+            <label for="f-name">Name</label>
+            <input type="text" id="f-name" placeholder="Jane Smith" required>
+          </div>
+          <div class="sl-field">
+            <label for="f-role">Job title or team</label>
+            <input type="text" id="f-role" placeholder="Optional">
+          </div>
+          <div class="sl-field">
+            <label for="f-date" id="f-date-label">Start date</label>
+            <input type="date" id="f-date" required>
+          </div>
+          <div class="sl-field">
+            <label for="f-manager">Line manager</label>
+            <input type="text" id="f-manager" placeholder="Optional">
+          </div>
+        </div>
+        <label class="sl-check sl-sensitive" id="sensitive-wrap" hidden>
+          <input type="checkbox" id="f-sensitive">
+          <span><strong>Sensitive exit.</strong> Remove all access straight away, before or during the conversation, instead of at the end of the last day.</span>
+        </label>
+      </fieldset>
+
+      <fieldset class="sl-fieldset">
+        <legend>Systems and kit</legend>
+        <div class="sl-presets no-print">
+          <span class="sl-presets-label">Quick start:</span>
+          <button type="button" class="sl-chip-btn" data-preset="office">Office worker</button>
+          <button type="button" class="sl-chip-btn" data-preset="field">Field or mobile</button>
+          <button type="button" class="sl-chip-btn" data-preset="dev">Developer</button>
+          <button type="button" class="sl-chip-btn" data-preset="all">Select all</button>
+          <button type="button" class="sl-chip-btn" data-preset="none">Clear</button>
+        </div>
+        <div id="systems"></div>
+      </fieldset>
+
+      <fieldset class="sl-fieldset">
+        <legend>Anything else?</legend>
+        <div class="sl-field">
+          <label for="f-extra">Extra tasks, one per line</label>
+          <textarea id="f-extra" rows="3" placeholder="Order business cards&#10;Add to the on-call rota"></textarea>
+        </div>
+      </fieldset>
+
+      <div class="sl-form-actions">
+        <button type="submit" class="btn btn-primary" id="build-btn">Build checklist</button>
+        <button type="button" class="btn btn-secondary" id="build-cancel">Cancel</button>
+        <span class="sl-count" id="build-count"></span>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===== Checklist ===== -->
+  <section id="view-check" class="sl-view" hidden>
+    <div class="sl-toolbar no-print">
+      <button type="button" class="btn btn-secondary btn-small" id="back-btn">← All checklists</button>
+      <div class="sl-toolbar-actions">
+        <button type="button" class="btn btn-primary btn-small" id="print-btn">Print</button>
+        <button type="button" class="btn btn-secondary btn-small" id="copy-btn">Copy as text</button>
+        <button type="button" class="btn btn-secondary btn-small" id="csv-btn">Export CSV</button>
+        <button type="button" class="btn btn-secondary btn-small sl-danger" id="delete-btn">Delete</button>
+      </div>
+    </div>
+
+    <article class="sl-card sl-sheet" id="sheet">
+      <header class="sl-sheet-head">
+        <div>
+          <span class="sl-kind" id="sheet-kind">Starter</span>
+          <h2 id="sheet-name">Name</h2>
+          <p class="sl-sheet-meta" id="sheet-meta"></p>
+        </div>
+        <div class="sl-progress-wrap">
+          <div class="sl-progress-text" id="progress-text">0 of 0 done</div>
+          <div class="sl-progress" aria-hidden="true"><div class="sl-progress-bar" id="progress-bar"></div></div>
+          <div class="sl-alert" id="progress-alert" hidden></div>
+        </div>
+      </header>
+
+      <p class="sl-banner" id="sheet-banner" hidden></p>
+
+      <div id="sheet-body"></div>
+
+      <form class="sl-add no-print" id="add-form">
+        <label for="add-text">Add a task</label>
+        <div class="sl-add-row">
+          <input type="text" id="add-text" placeholder="e.g. Collect the parking permit" required>
+          <input type="date" id="add-date" aria-label="Due date">
+          <button type="submit" class="btn btn-secondary btn-small">Add</button>
+        </div>
+      </form>
+
+      <footer class="sl-signoff">
+        <div><span>Completed by</span></div>
+        <div><span>Signature</span></div>
+        <div><span>Date</span></div>
+      </footer>
+    </article>
+  </section>
+
+</main>
+
+<footer class="site-footer no-print">
+  <div class="wrap">
+    <p class="copyright">© <span id="year">2026</span> Nick Williams. Built with Claude Code.</p>
+    <ul class="footer-links">
+      <li><a href="https://www.linkedin.com/in/nick-williams-2835b914">LinkedIn</a></li>
+      <li><a href="https://github.com/RNDnick">GitHub</a></li>
+      <li><a href="mailto:nick@builtbynick.co.uk">Email</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../shared/main.js"></script>
+<script src="sl.js"></script>
+</body>
+</html>
