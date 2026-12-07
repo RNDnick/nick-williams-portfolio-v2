@@ -107,7 +107,7 @@ function toolRoadmap() {
     ["Subnet & CIDR calculator", CAT.it], ["Password policy generator", CAT.it], ["Asset tracker", CAT.it], ["IT service desk (DeskFlow)", CAT.it],
     ["Trailer coupling checklist", CAT.road], ["Tachograph break calculator", CAT.road], ["Working Time Directive calculator", CAT.road],
     ["Tradesman CRM (TradeFlow)", CAT.biz], ["Job quote calculator", CAT.biz], ["Tax estimator", CAT.biz], ["SubsPaid payment tracker", CAT.biz],
-    ["CIS and invoice tool", CAT.biz, 5], ["Starter and leaver checklist builder", CAT.it, 1], ["Email and DNS health checker", CAT.it, 0],
+    ["CIS and invoice tool", CAT.biz, 5], ["Starter and leaver checklist builder", CAT.it, 1], ["Email and DNS health checker", CAT.it, 0], ["Drivers' hours rota planner", CAT.road, 0],
   ].map(([title, category, daysAgo], i) => task(title, "done", { category, priority: "must", completedAt: daysAgo === undefined ? d(-240 + i * 14) : d(-daysAgo), notes: "Live on the portfolio." }));
 
   const buildSteps = () => sub("Build the tool", "Add its card to the portfolio", "Add to the command palette", "Capture a screenshot", "Write a blog post");
@@ -122,7 +122,6 @@ function toolRoadmap() {
     tasks: [
       ...built,
       task("StageFlow: project planner", "doing", { category: CAT.plat, priority: "must", notes: "This app." , subtasks: [...sub("Build the app"), { id: uid("c"), text: "Publish to GitHub Pages", done: false }, ...sub("Add its card to the portfolio", "Write a blog post")] }),
-      idea("Drivers' hours planner", CAT.road, "must", "next", "What's left today and this week, the fortnightly limit, and extended-driving days used. A planner, not a legal record."),
       idea("Holiday pay for variable-hours drivers", CAT.road, "should", "backlog", "Handle regular voluntary overtime. Check the rules on GOV.UK."),
       idea("Walkaround and defect report", CAT.road, "should", "backlog", "Sibling to the trailer coupling checklist, with a shareable report."),
       idea("Day-rate and hourly-rate calculator", CAT.biz, "should", "backlog", "What to charge to take home a target figure."),

@@ -15,6 +15,7 @@
   { "group": "Tools from the road", "title": "Trailer Coupling Checklist", "desc": "Timestamped photo evidence for every BLACK step", "href": "https://safecouple.app", "c": "road", "kw": "safecouple lgv hgv trailer" },
   { "group": "Tools from the road", "title": "Tachograph Break Calculator", "desc": "Know when your next legal break is due", "href": "tools/tachograph-calculator/", "c": "road", "kw": "drivers hours" },
   { "group": "Tools from the road", "title": "Working Time Directive Calculator", "desc": "Check your hours against the WTD rules", "href": "tools/wtd-calculator/", "c": "road", "kw": "wtd hours" },
+  { "group": "Tools from the road", "title": "Drivers' Hours Rota Planner", "desc": "Lay out a driver rota and see who can legally take each shift", "href": "tools/hours-planner/", "c": "road", "kw": "rota planner shifts drivers hours 56 90 tachograph rest transport" },
 
   { "group": "Business tools", "title": "Tradesman CRM", "desc": "A bespoke CRM built to order for sole traders", "href": "tools/tradesman-crm/", "c": "biz", "kw": "tradeflow clients leads" },
   { "group": "Business tools", "title": "Job Quote Calculator", "desc": "Fast, consistent quotes for one-off jobs", "href": "tools/job-quote-calculator/", "c": "biz", "kw": "estimate pricing" },
