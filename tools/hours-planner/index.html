@@ -59,7 +59,7 @@
     <div class="hp-actions">
       <button type="button" class="btn btn-secondary btn-small" id="copy-week-btn">Copy first week to the next</button>
       <button type="button" class="btn btn-primary btn-small" id="print-btn">Print rota</button>
-      <button type="button" class="btn btn-secondary btn-small" id="sheets-btn" hidden>Print driver sheets</button>
+      <button type="button" class="btn btn-secondary btn-small" id="sheets-btn">Print driver sheets</button>
       <button type="button" class="btn btn-secondary btn-small" id="csv-btn">Export CSV</button>
       <button type="button" class="btn btn-secondary btn-small" id="backup-btn">Back up</button>
       <button type="button" class="btn btn-secondary btn-small" id="import-btn">Import</button>
@@ -67,6 +67,7 @@
     </div>
   </div>
 
+  <div class="hp-sheets" id="sheets" aria-hidden="true"></div>
   <p class="hp-print-title" id="print-title"></p>
   <div class="hp-gridwrap" id="grid-wrap" tabindex="0" aria-label="Rota grid"></div>
   <p class="hp-legend no-print">
@@ -80,8 +81,18 @@
     <div id="problems"></div>
   </section>
 
-  <section class="hp-card hp-free no-print" id="free-card" hidden>
-    <!-- who's free helper (Task 6) -->
+  <section class="hp-card hp-free no-print" id="free-card">
+    <h2>Who's free for this shift?</h2>
+    <p class="hp-note-top">Enter a shift and see which drivers could take it without breaking a rule, with the reason for any that can't. Assign puts it straight into the grid.</p>
+    <form id="free-form" class="hp-free-form" autocomplete="off">
+      <div class="hp-field"><label for="free-date">Date</label><input type="date" id="free-date" required></div>
+      <div class="hp-field"><label for="free-start">Start</label><input type="time" id="free-start" value="06:00" required></div>
+      <div class="hp-field"><label for="free-end">End</label><input type="time" id="free-end" value="15:00" required></div>
+      <div class="hp-field"><label for="free-hours">Driving hours</label><input type="number" id="free-hours" min="0" max="24" step="1" value="8" required></div>
+      <div class="hp-field"><label for="free-mins">Driving minutes</label><input type="number" id="free-mins" min="0" max="59" step="1" value="0" required></div>
+    </form>
+    <p class="hp-error" id="free-error" role="alert" hidden></p>
+    <ul id="free-results" class="hp-free-results" aria-live="polite"></ul>
   </section>
 
   <section class="hp-card hp-drivers no-print" id="drivers-card">

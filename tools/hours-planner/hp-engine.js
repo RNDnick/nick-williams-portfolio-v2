@@ -202,5 +202,22 @@
     return !shifts.some(function (s) { return s.date >= from && s.date <= asOf; });
   }
 
-  window.HoursPlannerEngine = { LIMITS: LIMITS, addDays: addDays, weekStart: weekStart, interval: interval, analyse: analyse, rolling: rolling, weekView: weekView, check: check, noHistory: noHistory };
+  // Who could take a proposed shift? One result per driver: status ok / warn / no, the reasons (plain English),
+  // whether they already have a shift that day (assigning would replace it) and whether they have no recent hours.
+  // `state` is the store's { drivers, shifts }; `asOf` is today's date for the no-history note.
+  var ORDER = { ok: 0, warn: 1, no: 2 };
+  function whoIsFree(state, asOf, date, start, end, drivingMins) {
+    var candidate = { id: 'candidate', date: date, start: start, end: end, drivingMins: drivingMins, note: '' };
+    var out = state.drivers.map(function (d) {
+      var mine = state.shifts.filter(function (s) { return s.driver === d.id; });
+      var same = mine.filter(function (s) { return s.date === date; });
+      var others = mine.filter(function (s) { return s.date !== date; });
+      var r = check(others, candidate);
+      return { driverId: d.id, name: d.name, status: r.status, reasons: r.newFlags.map(function (f) { return f.message; }), hasShift: same.length > 0, noHistory: noHistory(mine, asOf) };
+    });
+    out.sort(function (a, b) { return ORDER[a.status] - ORDER[b.status] || a.name.localeCompare(b.name); });
+    return out.map(function (r) { delete r.name; return r; });
+  }
+
+  window.HoursPlannerEngine = { LIMITS: LIMITS, addDays: addDays, weekStart: weekStart, interval: interval, analyse: analyse, rolling: rolling, weekView: weekView, check: check, noHistory: noHistory, whoIsFree: whoIsFree };
 })();

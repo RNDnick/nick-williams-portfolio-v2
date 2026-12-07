@@ -210,3 +210,62 @@
     eq(E().noHistory([std('a', '2026-12-16')], '2026-12-30'), false);
   });
 })();
+
+// ---- Task 6: who's free ----
+(function () {
+  var T = HP_TEST, test = T.test, eq = T.eq;
+  function E() { if (!window.HoursPlannerEngine) throw new Error('engine not loaded'); return window.HoursPlannerEngine; }
+  function s(id, driver, date, start, end, mins) { return { id: id, driver: driver, date: date, start: start, end: end, drivingMins: mins === undefined ? 480 : mins }; }
+  var state = {
+    version: 1,
+    drivers: [{ id: 'c', name: 'Carl' }, { id: 'b', name: 'Bob' }, { id: 'a', name: 'Anna' }, { id: 'd', name: 'Dee' }, { id: 'e', name: 'Eve' }],
+    shifts: [
+      s('a1', 'a', '2026-12-07', '06:00', '15:00'), s('a2', 'a', '2026-12-08', '06:00', '15:00'), s('a3', 'a', '2026-12-09', '06:00', '15:00'),
+      s('b1', 'b', '2026-12-11', '06:00', '20:00'),
+      s('c1', 'c', '2026-12-11', '06:00', '23:00'),
+      s('e1', 'e', '2026-12-12', '10:00', '12:00', 60)
+    ],
+    offs: []
+  };
+  var res = function () { return E().whoIsFree(state, '2026-12-12', '2026-12-12', '06:00', '15:00', 480); };
+
+  test('whoIsFree ranks ok, then warn, then no, and names within a status alphabetically', function () {
+    eq(res().map(function (r) { return r.driverId + ':' + r.status; }), ['a:ok', 'd:ok', 'e:ok', 'b:warn', 'c:no']);
+  });
+  test('whoIsFree gives plain-English reasons for warnings and refusals', function () {
+    var r = res(); eq(r.filter(function (x) { return x.driverId === 'b'; })[0].reasons.length > 0, true);
+    eq(r.filter(function (x) { return x.driverId === 'c'; })[0].reasons.length > 0, true);
+    eq(r.filter(function (x) { return x.driverId === 'a'; })[0].reasons, []);
+  });
+  test('whoIsFree flags a driver with no history even when they are ok', function () {
+    var r = res(); eq(r.filter(function (x) { return x.driverId === 'd'; })[0].noHistory, true);
+    eq(r.filter(function (x) { return x.driverId === 'a'; })[0].noHistory, false);
+  });
+  test('whoIsFree replaces a shift the driver already has that day, and says so', function () {
+    var e = res().filter(function (x) { return x.driverId === 'e'; })[0];
+    eq(e.hasShift, true); eq(e.status, 'ok');
+  });
+  test('whoIsFree on a state with no drivers is empty', function () {
+    eq(E().whoIsFree({ version: 1, drivers: [], shifts: [], offs: [] }, '2026-12-12', '2026-12-12', '06:00', '15:00', 480), []);
+  });
+})();
+
+// ---- Task 6 fix: replacing a driver's existing shift on the same day ----
+(function () {
+  var T = HP_TEST, test = T.test, eq = T.eq;
+  function E() { if (!window.HoursPlannerEngine) throw new Error('engine not loaded'); return window.HoursPlannerEngine; }
+  function s(id, driver, date, start, end, mins) { return { id: id, driver: driver, date: date, start: start, end: end, drivingMins: mins }; }
+  var state = { version: 1, drivers: [{ id: 'm', name: 'Mo' }, { id: 'n', name: 'Nia' }], offs: [],
+    shifts: [s('m1', 'm', '2026-12-12', '06:00', '17:00', 601), s('n1', 'n', '2026-12-12', '06:00', '15:00', 480)] };
+  function one(id, mins) { return E().whoIsFree(state, '2026-12-12', '2026-12-12', '06:00', '15:00', mins).filter(function (r) { return r.driverId === id; })[0]; }
+
+  test('replacing a shift that is already over the limit with a legal one is ok and reports nothing old', function () {
+    var r = one('m', 480); eq(r.status, 'ok'); eq(r.reasons, []); eq(r.hasShift, true);
+  });
+  test('replacing a legal shift with an extended day is a warning', function () {
+    var r = one('n', 541); eq(r.status, 'warn'); eq(r.hasShift, true);
+  });
+  test('replacing a legal shift with the same shift is ok with no reasons', function () {
+    var r = one('n', 480); eq(r.status, 'ok'); eq(r.reasons, []);
+  });
+})();

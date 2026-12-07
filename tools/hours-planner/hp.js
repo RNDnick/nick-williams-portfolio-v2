@@ -207,8 +207,7 @@
 
   function render() {
     var info = analyseAll();
-    renderToolbar(); renderGrid(info); renderProblems(info); renderDrivers();
-    if (window.HoursPlanner && window.HoursPlanner._afterRender) window.HoursPlanner._afterRender(info);
+    renderToolbar(); renderGrid(info); renderProblems(info); renderDrivers(); renderFree();
   }
 
   // ---------- cell editor ----------
@@ -236,17 +235,98 @@
     state.offs = state.offs.filter(function (o) { return o !== driverId + '|' + date; });
   }
 
-  // Validate the editor fields. Returns { ok, error, shift } (shift without id).
-  function readEditor() {
-    var start = $('cell-start').value, end = $('cell-end').value;
-    var mins = (parseInt($('cell-hours').value, 10) || 0) * 60 + (parseInt($('cell-mins').value, 10) || 0);
+  // Shared check for the editor and the helper. Returns { ok, error, fields: { start, end, drivingMins } }.
+  function checkFields(start, end, hoursVal, minsVal) {
+    var mins = (parseInt(hoursVal, 10) || 0) * 60 + (parseInt(minsVal, 10) || 0);
     if (!start || !end) return { ok: false, error: 'Enter a start and an end time.' };
     if (start === end) return { ok: false, error: 'The start and end can\'t be the same time.' };
     var sm = +start.slice(0, 2) * 60 + +start.slice(3), em = +end.slice(0, 2) * 60 + +end.slice(3);
     var span = em > sm ? em - sm : em + 1440 - sm;
     if (mins > span) return { ok: false, error: 'Driving time can\'t be longer than the shift.' };
-    return { ok: true, shift: { start: start, end: end, drivingMins: mins, note: $('cell-note').value.trim().slice(0, 200) } };
+    return { ok: true, fields: { start: start, end: end, drivingMins: mins } };
   }
+
+  function readEditor() {
+    var r = checkFields($('cell-start').value, $('cell-end').value, $('cell-hours').value, $('cell-mins').value);
+    if (!r.ok) return r;
+    r.shift = { start: r.fields.start, end: r.fields.end, drivingMins: r.fields.drivingMins, note: $('cell-note').value.trim().slice(0, 200) };
+    return r;
+  }
+
+  // ---------- who's free ----------
+  var STATUS_TEXT = { ok: 'Can take it', warn: 'Can take it, with a warning', no: 'Can\'t take it' };
+
+  function whoIsFree(date, start, end, mins) { return E.whoIsFree(state, today, date, start, end, mins); }
+
+  function renderFree() {
+    var list = $('free-results'), err = $('free-error');
+    list.innerHTML = '';
+    var date = $('free-date').value;
+    var r = checkFields($('free-start').value, $('free-end').value, $('free-hours').value, $('free-mins').value);
+    if (!date) r = { ok: false, error: 'Choose a date.' };
+    err.textContent = r.ok ? '' : r.error; err.hidden = r.ok;
+    if (!r.ok) return;
+    if (!state.drivers.length) { list.appendChild(h('li', { class: 'hp-none' }, 'Add drivers first, then this shows who could take the shift.')); return; }
+    whoIsFree(date, r.fields.start, r.fields.end, r.fields.drivingMins).forEach(function (res) {
+      var li = h('li', { class: 'hp-free-row hp-free-' + res.status });
+      var top = h('div', { class: 'hp-free-top' });
+      top.appendChild(h('strong', { class: 'hp-free-name' }, nameOf(res.driverId)));
+      top.appendChild(h('span', { class: 'hp-free-badge' }, STATUS_TEXT[res.status]));
+      if (res.status !== 'no') {
+        var btn = h('button', { type: 'button', class: 'btn btn-secondary btn-small' }, 'Assign');
+        btn.setAttribute('aria-label', 'Assign this shift to ' + nameOf(res.driverId));
+        btn.addEventListener('click', function () {
+          if (res.hasShift && !window.confirm(nameOf(res.driverId) + ' already has a shift on ' + dayLabel(date) + '. Replace it?')) return;
+          view.start = E.weekStart(date) < view.start || E.weekStart(date) >= E.addDays(view.start, 7 * view.weeks) ? E.weekStart(date) : view.start;
+          placeShift(res.driverId, date, { start: r.fields.start, end: r.fields.end, drivingMins: r.fields.drivingMins, note: '' });
+        });
+        top.appendChild(btn);
+      }
+      li.appendChild(top);
+      res.reasons.forEach(function (why) { li.appendChild(h('div', { class: 'hp-free-why' }, why)); });
+      if (res.hasShift) li.appendChild(h('div', { class: 'hp-free-why' }, 'Already has a shift that day; assigning would replace it.'));
+      if (res.noHistory) li.appendChild(h('div', { class: 'hp-nohist' }, 'No hours entered in the last 14 days, so this assumes none worked.'));
+      list.appendChild(li);
+    });
+  }
+  $('free-date').value = today;
+  $('free-form').addEventListener('input', renderFree);
+  $('free-form').addEventListener('submit', function (ev) { ev.preventDefault(); });
+
+  // ---------- per-driver print sheets ----------
+  function buildSheets() {
+    var box = $('sheets'), days = dates();
+    box.innerHTML = '';
+    var period = $('range-label').textContent;
+    state.drivers.forEach(function (d) {
+      var sec = h('section', { class: 'hp-sheet' });
+      sec.appendChild(h('h2', null, d.name));
+      sec.appendChild(h('p', { class: 'hp-sheet-period' }, 'Rota for ' + period));
+      var t = h('table', { class: 'hp-sheet-table' }), head = h('tr');
+      ['Date', 'Start', 'End', 'Driving', 'Note'].forEach(function (c) { head.appendChild(h('th', { scope: 'col' }, c)); });
+      t.appendChild(head);
+      days.forEach(function (date) {
+        var s = shiftOn(d.id, date), tr = h('tr');
+        if (s) {
+          [dayLabel(date), s.start, s.end + (s.end <= s.start ? ' (next day)' : ''), hm(s.drivingMins), s.note].forEach(function (c) { tr.appendChild(h('td', null, c)); });
+        } else {
+          tr.appendChild(h('td', null, dayLabel(date)));
+          tr.appendChild(h('td', { colspan: '4', class: 'hp-sheet-rest' }, isOff(d.id, date) ? 'OFF' : 'Rest day'));
+        }
+        t.appendChild(tr);
+      });
+      sec.appendChild(t);
+      sec.appendChild(h('p', { class: 'hp-sheet-foot' }, 'A planning aid, not a legal record. Always follow your tachograph, company guidance and the law.'));
+      box.appendChild(sec);
+    });
+  }
+  $('sheets-btn').addEventListener('click', function () {
+    if (!state.drivers.length) { window.alert('Add a driver first.'); return; }
+    buildSheets();
+    document.body.classList.add('hp-printing-sheets');
+    window.print();
+  });
+  window.addEventListener('afterprint', function () { document.body.classList.remove('hp-printing-sheets'); $('sheets').innerHTML = ''; });
 
   function placeShift(driverId, date, fields) {
     var old = shiftOn(driverId, date), id = old ? old.id : S.uid('s');
@@ -339,6 +419,7 @@
     state: function () { return state; },
     setState: function (s) { state = s; render(); },
     render: render,
+    whoIsFree: whoIsFree,
     _internal: { shiftsOf: shiftsOf, shiftOn: shiftOn, nameOf: nameOf, placeShift: placeShift, dayLabel: dayLabel, hm: hm, today: function () { return today; }, openEditor: openEditor }
   };
 
