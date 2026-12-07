@@ -107,7 +107,7 @@ function toolRoadmap() {
     ["Subnet & CIDR calculator", CAT.it], ["Password policy generator", CAT.it], ["Asset tracker", CAT.it], ["IT service desk (DeskFlow)", CAT.it],
     ["Trailer coupling checklist", CAT.road], ["Tachograph break calculator", CAT.road], ["Working Time Directive calculator", CAT.road],
     ["Tradesman CRM (TradeFlow)", CAT.biz], ["Job quote calculator", CAT.biz], ["Tax estimator", CAT.biz], ["SubsPaid payment tracker", CAT.biz],
-    ["CIS and invoice tool", CAT.biz, 5], ["Starter and leaver checklist builder", CAT.it, 1], ["Email and DNS health checker", CAT.it, 0], ["Drivers' hours rota planner", CAT.road, 0],
+    ["CIS and invoice tool", CAT.biz, 5], ["Starter and leaver checklist builder", CAT.it, 1], ["Email and DNS health checker", CAT.it, 0], ["Drivers' hours rota planner", CAT.road, 0], ["Downtime cost and RTO/RPO calculator", CAT.it, 0],
   ].map(([title, category, daysAgo], i) => task(title, "done", { category, priority: "must", completedAt: daysAgo === undefined ? d(-240 + i * 14) : d(-daysAgo), notes: "Live on the portfolio." }));
 
   const buildSteps = () => sub("Build the tool", "Add its card to the portfolio", "Add to the command palette", "Capture a screenshot", "Write a blog post");
@@ -127,7 +127,6 @@ function toolRoadmap() {
       idea("Day-rate and hourly-rate calculator", CAT.biz, "should", "backlog", "What to charge to take home a target figure."),
       idea("Driver CPC hours tracker", CAT.road, "could", "backlog"),
       idea("Overnight and working-away expense log", CAT.road, "could", "backlog"),
-      idea("Downtime cost and RTO/RPO calculator", CAT.it, "could", "backlog"),
       idea("Software renewals tracker", CAT.it, "could", "backlog", "SubsPaid logic applied to business licences."),
       idea("Post-incident report generator", CAT.it, "could", "backlog"),
       idea("Quarterly tax set-aside tracker (Making Tax Digital)", CAT.biz, "could", "backlog", "Check the start dates on GOV.UK before building."),

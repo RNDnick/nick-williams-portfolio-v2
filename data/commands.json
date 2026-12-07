@@ -10,6 +10,7 @@
   { "group": "IT Ops tools", "title": "Starter & Leaver Checklist Builder", "desc": "A dated checklist to set up or switch off a person's access", "href": "tools/starter-leaver/", "c": "it", "kw": "onboarding offboarding joiner mover leaver new starter access accounts hr" },
   { "group": "IT Ops tools", "title": "IT Service Desk", "desc": "Ticketing with SLA clocks and a team board", "href": "tools/it-helpdesk/", "c": "it", "kw": "deskflow tickets helpdesk" },
   { "group": "IT Ops tools", "title": "Email & DNS Health Checker", "desc": "Check a domain's MX, SPF, DKIM and DMARC, explained in plain English", "href": "tools/email-dns-checker/", "c": "it", "kw": "spf dkim dmarc mx dns email deliverability spam domain records" },
+  { "group": "IT Ops tools", "title": "Downtime Cost and RTO/RPO Calculator", "desc": "What an outage costs, and what recovery spend would buy", "href": "tools/downtime-calculator/", "c": "it", "kw": "downtime outage rto rpo disaster recovery backup business continuity risk cost" },
   { "group": "IT Ops tools", "title": "StageFlow Project Planner", "desc": "PRINCE2-style stages, PID, registers and reports, in your browser", "href": "tools/stageflow/", "c": "it", "kw": "prince2 project management pid risk backlog planner" },
 
   { "group": "Tools from the road", "title": "Trailer Coupling Checklist", "desc": "Timestamped photo evidence for every BLACK step", "href": "https://safecouple.app", "c": "road", "kw": "safecouple lgv hgv trailer" },

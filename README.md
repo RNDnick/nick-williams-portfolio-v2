@@ -38,6 +38,7 @@ data/commands.json          Palette entries (tools, sections); posts are added b
 tools/<name>/               One folder per tool (index.html plus its own css/js)
 tools/shared/               Stylesheet and script the tool pages share
 tests/hours-planner/        Browser test page for the hours planner's rules and storage (open tests.html; not deployed)
+tests/downtime/             Browser test page for the downtime calculator's sums and storage (open tests.html; not deployed)
 assets/images/screens/      Tool screenshots on the cards
 assets/images/og.png        Social share image (scripts/og.html is its source)
 posts/*.md                  Blog posts
