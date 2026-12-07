@@ -103,10 +103,10 @@
       [0, 1, 2, 3].forEach(function (d) { put('d_ex3', w, d, '06:00', '20:00', 480); });                     // Tom: long days, reduced rests
     }
     for (w = -4; w <= 0; w++) {
-      [540, 600, 540, 600, 540].forEach(function (m, d) { put('d_ex2', w, d, '06:00', '17:00', m, d === 1 && w === 0 ? 'Depot 2' : ''); }); // Priya: two extended days a week
+      [480, 600, 480, 600, 480].forEach(function (m, d) { put('d_ex2', w, d, '06:00', '17:00', m, d === 1 && w === 0 ? 'Depot 2' : ''); }); // Priya: two extended days a week
       [0, 1, 2, 3, 4].forEach(function (d) { put('d_ex5', w, d, '06:00', '14:00', 450); });                  // Mark: normal weeks
     }
-    [600, 600, 540, 540, 540].forEach(function (m, d) { put('d_ex2', 1, d, '06:00', '17:00', m); });
+    [600, 600, 540, 540, 420].forEach(function (m, d) { put('d_ex2', 1, d, '06:00', '17:00', m); });
     put('d_ex3', 1, 4, '06:00', '20:00', 480);                                                              // Tom: fourth reduced rest next week
     [0, 1, 2, 3, 4, 5, 6].forEach(function (d) { put('d_ex5', 1, d, '06:00', '15:00', 480); });             // Mark: seven days running next week
     [0, 1, 2, 3, 4].forEach(function (d) { put('d_ex4', 1, d, '06:00', '15:00', 480); });                   // Dee: new, nothing before next week

@@ -1,0 +1,346 @@
+// Drivers' Hours Rota Planner: UI. Rules live in hp-engine.js, storage in hp-store.js.
+(function () {
+  'use strict';
+
+  var E = window.HoursPlannerEngine, S = window.HoursPlannerStore, L = E.LIMITS;
+  var isExample = /[?&]example\b/.test(location.search);
+  var today = ymd(new Date());
+  var state = isExample ? S.exampleState(today) : S.load();
+  var view = { start: E.weekStart(today), weeks: 1 };
+  var editing = null; // { driver, date } while the cell editor is open
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- small helpers ----------
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(dt) { return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
+  function toDate(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function dayLabel(s) { return toDate(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
+  function shortDate(s) { return toDate(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+  function hm(mins) { var h = Math.floor(mins / 60), m = mins % 60; return h + 'h ' + pad(m) + 'm'; }
+  function hrs(mins) { return (Math.round(mins / 6) / 10) + 'h'; }
+  function h(tag, attrs, text) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { if (attrs[k] !== false && attrs[k] != null) n.setAttribute(k, attrs[k] === true ? '' : attrs[k]); });
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function persist() { if (!isExample) S.save(state); }
+  function download(name, text, type) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: type }));
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  }
+
+  function dates() { var out = []; for (var i = 0; i < view.weeks * 7; i++) out.push(E.addDays(view.start, i)); return out; }
+  function shiftsOf(driverId) { return state.shifts.filter(function (s) { return s.driver === driverId; }); }
+  function shiftOn(driverId, date) { return state.shifts.filter(function (s) { return s.driver === driverId && s.date === date; })[0] || null; }
+  function isOff(driverId, date) { return state.offs.indexOf(driverId + '|' + date) !== -1; }
+  function nameOf(driverId) { var d = state.drivers.filter(function (x) { return x.id === driverId; })[0]; return d ? d.name : ''; }
+
+  // Analyse every driver once per render.
+  function analyseAll() {
+    var out = {};
+    state.drivers.forEach(function (d) {
+      var shifts = shiftsOf(d.id), res = E.analyse(shifts), byShift = {};
+      res.flags.forEach(function (f) { (byShift[f.shiftId] = byShift[f.shiftId] || []).push(f); });
+      out[d.id] = { shifts: shifts, res: res, byShift: byShift };
+    });
+    return out;
+  }
+
+  function severityOf(flags) {
+    if (!flags || !flags.length) return '';
+    return flags.some(function (f) { return f.severity === 'breach'; }) ? 'breach' : 'warn';
+  }
+
+  // ---------- grid ----------
+  function renderGrid(info) {
+    var wrap = $('grid-wrap');
+    wrap.innerHTML = '';
+    if (!state.drivers.length) {
+      var p = h('p', { class: 'hp-empty' });
+      p.appendChild(document.createTextNode('No drivers yet. Add your first driver below to start a rota, or '));
+      p.appendChild(h('a', { href: '?example' }, 'look at an example'));
+      p.appendChild(document.createTextNode('.'));
+      wrap.appendChild(p);
+      return;
+    }
+    var days = dates(), weekStarts = [];
+    for (var w = 0; w < view.weeks; w++) weekStarts.push(E.addDays(view.start, w * 7));
+
+    var table = h('table', { class: 'hp-grid' });
+    var head = h('tr');
+    head.appendChild(h('th', { class: 'hp-th-driver', scope: 'col' }, 'Driver'));
+    days.forEach(function (d) {
+      var th = h('th', { scope: 'col', class: 'hp-th-day' + (d === today ? ' hp-today' : '') }, dayLabel(d));
+      head.appendChild(th);
+    });
+    weekStarts.forEach(function (ws, i) { head.appendChild(h('th', { scope: 'col', class: 'hp-th-total' }, (view.weeks > 1 ? 'Week ' + (i + 1) : 'Week') + ' / 56h')); });
+    head.appendChild(h('th', { scope: 'col', class: 'hp-th-total' }, 'Fortnight / 90h'));
+    var thead = h('thead'); thead.appendChild(head); table.appendChild(thead);
+
+    var tbody = h('tbody');
+    state.drivers.forEach(function (drv) {
+      var inf = info[drv.id], tr = h('tr');
+      var th = h('th', { scope: 'row', class: 'hp-td-driver' });
+      th.appendChild(h('span', { class: 'hp-name' }, drv.name));
+      var r = E.rolling(inf.shifts, today);
+      th.appendChild(h('span', { class: 'hp-rolling', title: 'Driving in the 7, 14 and 28 days up to today. History only: no legal limit applies to these figures.' }, '7d ' + hrs(r.d7) + ' · 14d ' + hrs(r.d14) + ' · 28d ' + hrs(r.d28)));
+      if (E.noHistory(inf.shifts, today)) th.appendChild(h('span', { class: 'hp-nohist' }, 'No hours entered in the last 14 days, so totals assume none worked.'));
+      tr.appendChild(th);
+
+      days.forEach(function (d) { tr.appendChild(cell(drv, d, inf)); });
+
+      weekStarts.forEach(function (ws) {
+        var v = E.weekView(inf.shifts, ws), cls = v.weekMins > L.week ? 'hp-breach' : (v.weekMins > L.week - L.headroom ? 'hp-warn' : '');
+        var td = h('td', { class: 'hp-td-total ' + cls });
+        td.appendChild(h('strong', null, hm(v.weekMins)));
+        if (cls) td.appendChild(h('span', { class: 'hp-tag' }, cls === 'hp-breach' ? 'Over' : 'Near'));
+        tr.appendChild(td);
+      });
+      var lastWs = weekStarts[weekStarts.length - 1], fv = E.weekView(inf.shifts, lastWs);
+      var fcls = fv.fortnightMins > L.fortnight ? 'hp-breach' : (fv.fortnightMins > L.fortnight - L.headroom ? 'hp-warn' : '');
+      var ftd = h('td', { class: 'hp-td-total ' + fcls });
+      ftd.appendChild(h('strong', null, hm(fv.fortnightMins)));
+      if (fcls) ftd.appendChild(h('span', { class: 'hp-tag' }, fcls === 'hp-breach' ? 'Over' : 'Near'));
+      tr.appendChild(ftd);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+  }
+
+  function cell(drv, date, inf) {
+    var td = h('td', { class: 'hp-td-day' + (date === today ? ' hp-today' : '') });
+    var s = shiftOn(drv.id, date), btn = h('button', { type: 'button', class: 'hp-cell', 'data-driver': drv.id, 'data-date': date });
+    var label = drv.name + ', ' + dayLabel(date) + ': ';
+    if (s) {
+      var flags = inf.byShift[s.id] || [], sev = severityOf(flags);
+      var nextDay = s.end <= s.start;
+      btn.className += ' hp-has' + (sev ? ' hp-' + sev : '');
+      btn.appendChild(h('span', { class: 'hp-time' }, s.start + '–' + s.end + (nextDay ? ' +1' : '')));
+      btn.appendChild(h('span', { class: 'hp-drive' }, hm(s.drivingMins) + ' driving'));
+      if (sev) btn.appendChild(h('span', { class: 'hp-tag' }, sev === 'breach' ? 'Breach' : 'Check'));
+      label += s.start + ' to ' + s.end + ', ' + hm(s.drivingMins) + ' driving' + (sev ? (sev === 'breach' ? '. Breaks a rule' : '. Warning') : '');
+      if (flags.length) btn.title = flags.map(function (f) { return (f.severity === 'breach' ? 'Breach: ' : 'Warning: ') + f.message; }).join('\n');
+      else if (s.note) btn.title = s.note;
+    } else if (isOff(drv.id, date)) {
+      btn.className += ' hp-offcell';
+      btn.appendChild(h('span', { class: 'hp-time' }, 'OFF'));
+      label += 'off';
+    } else {
+      btn.className += ' hp-blank';
+      btn.appendChild(h('span', { class: 'hp-plus', 'aria-hidden': 'true' }, '+'));
+      label += 'blank (counts as rest). Add a shift';
+    }
+    btn.setAttribute('aria-label', label);
+    td.appendChild(btn);
+    return td;
+  }
+
+  // ---------- problems ----------
+  function renderProblems(info) {
+    var box = $('problems'), days = dates(), first = days[0], last = days[days.length - 1], count = 0;
+    box.innerHTML = '';
+    state.drivers.forEach(function (drv) {
+      var inf = info[drv.id], items = [];
+      inf.res.flags.forEach(function (f) {
+        var s = inf.shifts.filter(function (x) { return x.id === f.shiftId; })[0];
+        if (s && s.date >= first && s.date <= last) items.push({ f: f, s: s });
+      });
+      if (!items.length) return;
+      items.sort(function (a, b) { return (a.f.severity === b.f.severity ? (a.s.date < b.s.date ? -1 : 1) : (a.f.severity === 'breach' ? -1 : 1)); });
+      var sec = h('div', { class: 'hp-prob-driver' });
+      sec.appendChild(h('h3', null, drv.name));
+      var ul = h('ul');
+      items.forEach(function (it) {
+        count++;
+        var li = h('li', { class: 'hp-prob hp-prob-' + it.f.severity });
+        li.appendChild(h('strong', null, (it.f.severity === 'breach' ? 'Breach' : 'Warning') + ' · ' + dayLabel(it.s.date) + ': '));
+        li.appendChild(document.createTextNode(it.f.message));
+        ul.appendChild(li);
+      });
+      sec.appendChild(ul);
+      box.appendChild(sec);
+    });
+    if (!count) box.appendChild(h('p', { class: 'hp-none' }, state.drivers.length ? 'No problems in this period.' : 'Add drivers and shifts to see checks here.'));
+  }
+
+  // ---------- drivers panel ----------
+  function renderDrivers() {
+    var ul = $('driver-list');
+    ul.innerHTML = '';
+    state.drivers.forEach(function (d) {
+      var li = h('li');
+      li.appendChild(h('span', { class: 'hp-driver-name' }, d.name));
+      var rn = h('button', { type: 'button', class: 'btn btn-secondary btn-small' }, 'Rename');
+      rn.setAttribute('aria-label', 'Rename ' + d.name);
+      rn.addEventListener('click', function () {
+        var v = window.prompt('New name for ' + d.name + ':', d.name);
+        if (v && v.trim()) { d.name = v.trim().slice(0, 80); persist(); render(); }
+      });
+      var rm = h('button', { type: 'button', class: 'btn btn-secondary btn-small hp-danger' }, 'Remove');
+      rm.setAttribute('aria-label', 'Remove ' + d.name);
+      rm.addEventListener('click', function () {
+        var n = shiftsOf(d.id).length;
+        if (!window.confirm('Remove ' + d.name + ' and their ' + n + ' shift' + (n === 1 ? '' : 's') + '? This can\'t be undone.')) return;
+        state.drivers = state.drivers.filter(function (x) { return x.id !== d.id; });
+        state.shifts = state.shifts.filter(function (s) { return s.driver !== d.id; });
+        state.offs = state.offs.filter(function (o) { return o.indexOf(d.id + '|') !== 0; });
+        persist(); render();
+      });
+      li.appendChild(rn); li.appendChild(rm);
+      ul.appendChild(li);
+    });
+  }
+
+  // ---------- toolbar ----------
+  function renderToolbar() {
+    var days = dates();
+    $('range-label').textContent = shortDate(days[0]) + ' – ' + shortDate(days[days.length - 1]) + ' ' + toDate(days[days.length - 1]).getFullYear();
+    $('print-title').textContent = 'Driver rota: ' + $('range-label').textContent;
+    document.querySelectorAll('.hp-seg-btn').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-weeks') === view.weeks)); });
+    $('example-banner').hidden = !isExample;
+  }
+
+  function render() {
+    var info = analyseAll();
+    renderToolbar(); renderGrid(info); renderProblems(info); renderDrivers();
+    if (window.HoursPlanner && window.HoursPlanner._afterRender) window.HoursPlanner._afterRender(info);
+  }
+
+  // ---------- cell editor ----------
+  var dlg = $('cell-dialog');
+  function showError(msg) { var e = $('cell-error'); e.textContent = msg || ''; e.hidden = !msg; }
+
+  function openEditor(driverId, date) {
+    editing = { driver: driverId, date: date };
+    var s = shiftOn(driverId, date);
+    $('cell-title').textContent = nameOf(driverId) + ' — ' + dayLabel(date);
+    $('cell-start').value = s ? s.start : '06:00';
+    $('cell-end').value = s ? s.end : '15:00';
+    $('cell-hours').value = s ? Math.floor(s.drivingMins / 60) : 8;
+    $('cell-mins').value = s ? s.drivingMins % 60 : 0;
+    $('cell-note').value = s ? s.note : '';
+    $('cell-remove').hidden = !(s || isOff(driverId, date));
+    showError('');
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    $('cell-start').focus();
+  }
+  function closeEditor() { editing = null; if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); }
+
+  function clearDay(driverId, date) {
+    state.shifts = state.shifts.filter(function (s) { return !(s.driver === driverId && s.date === date); });
+    state.offs = state.offs.filter(function (o) { return o !== driverId + '|' + date; });
+  }
+
+  // Validate the editor fields. Returns { ok, error, shift } (shift without id).
+  function readEditor() {
+    var start = $('cell-start').value, end = $('cell-end').value;
+    var mins = (parseInt($('cell-hours').value, 10) || 0) * 60 + (parseInt($('cell-mins').value, 10) || 0);
+    if (!start || !end) return { ok: false, error: 'Enter a start and an end time.' };
+    if (start === end) return { ok: false, error: 'The start and end can\'t be the same time.' };
+    var sm = +start.slice(0, 2) * 60 + +start.slice(3), em = +end.slice(0, 2) * 60 + +end.slice(3);
+    var span = em > sm ? em - sm : em + 1440 - sm;
+    if (mins > span) return { ok: false, error: 'Driving time can\'t be longer than the shift.' };
+    return { ok: true, shift: { start: start, end: end, drivingMins: mins, note: $('cell-note').value.trim().slice(0, 200) } };
+  }
+
+  function placeShift(driverId, date, fields) {
+    var old = shiftOn(driverId, date), id = old ? old.id : S.uid('s');
+    clearDay(driverId, date);
+    state.shifts.push({ id: id, driver: driverId, date: date, start: fields.start, end: fields.end, drivingMins: fields.drivingMins, note: fields.note || '' });
+    persist(); render();
+  }
+
+  $('cell-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var r = readEditor();
+    if (!r.ok) { showError(r.error); return; }
+    placeShift(editing.driver, editing.date, r.shift);
+    closeEditor();
+  });
+  $('cell-off').addEventListener('click', function () {
+    clearDay(editing.driver, editing.date);
+    state.offs.push(editing.driver + '|' + editing.date);
+    persist(); render(); closeEditor();
+  });
+  $('cell-remove').addEventListener('click', function () { clearDay(editing.driver, editing.date); persist(); render(); closeEditor(); });
+  $('cell-cancel').addEventListener('click', closeEditor);
+  dlg.addEventListener('cancel', function () { editing = null; });
+
+  $('grid-wrap').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.hp-cell') : null;
+    if (b) openEditor(b.getAttribute('data-driver'), b.getAttribute('data-date'));
+  });
+
+  // ---------- toolbar actions ----------
+  $('prev-btn').addEventListener('click', function () { view.start = E.addDays(view.start, -7 * view.weeks); render(); });
+  $('next-btn').addEventListener('click', function () { view.start = E.addDays(view.start, 7 * view.weeks); render(); });
+  $('today-btn').addEventListener('click', function () { view.start = E.weekStart(today); render(); });
+  document.querySelectorAll('.hp-seg-btn').forEach(function (b) {
+    b.addEventListener('click', function () { view.weeks = +b.getAttribute('data-weeks'); render(); });
+  });
+
+  $('copy-week-btn').addEventListener('click', function () {
+    var src = view.start, dst = E.addDays(src, 7), srcDays = [], dstDays = [], i;
+    for (i = 0; i < 7; i++) { srcDays.push(E.addDays(src, i)); dstDays.push(E.addDays(dst, i)); }
+    var copy = state.shifts.filter(function (s) { return srcDays.indexOf(s.date) !== -1; });
+    var copyOffs = state.offs.filter(function (o) { return srcDays.indexOf(o.slice(o.indexOf('|') + 1)) !== -1; });
+    if (!copy.length && !copyOffs.length) { window.alert('There is nothing to copy: the first week on screen has no shifts.'); return; }
+    var existing = state.shifts.filter(function (s) { return dstDays.indexOf(s.date) !== -1; }).length;
+    if (existing && !window.confirm('The following week already has ' + existing + ' shift' + (existing === 1 ? '' : 's') + '. Replace ' + (existing === 1 ? 'it' : 'them') + ' with a copy of this week?')) return;
+    state.shifts = state.shifts.filter(function (s) { return dstDays.indexOf(s.date) === -1; });
+    state.offs = state.offs.filter(function (o) { return dstDays.indexOf(o.slice(o.indexOf('|') + 1)) === -1; });
+    copy.forEach(function (s) {
+      state.shifts.push({ id: S.uid('s'), driver: s.driver, date: E.addDays(s.date, 7), start: s.start, end: s.end, drivingMins: s.drivingMins, note: s.note });
+    });
+    copyOffs.forEach(function (o) { var k = o.indexOf('|'); state.offs.push(o.slice(0, k) + '|' + E.addDays(o.slice(k + 1), 7)); });
+    persist(); render();
+  });
+
+  $('print-btn').addEventListener('click', function () { document.body.classList.remove('hp-printing-sheets'); window.print(); });
+
+  $('csv-btn').addEventListener('click', function () {
+    var days = dates();
+    download('rota-' + days[0] + '.csv', '﻿' + S.toCSV(state, days[0], days[days.length - 1]), 'text/csv;charset=utf-8');
+  });
+  $('backup-btn').addEventListener('click', function () { download('hours-planner-backup-' + today + '.json', S.toJSON(state), 'application/json'); });
+  $('import-btn').addEventListener('click', function () { $('import-file').click(); });
+  $('import-file').addEventListener('change', function (ev) {
+    var f = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var next;
+      try { next = S.fromJSON(String(reader.result)); } catch (e) { window.alert(e.message); return; }
+      if ((state.drivers.length || state.shifts.length) && !window.confirm('Replace the current rota with the ' + next.drivers.length + ' driver' + (next.drivers.length === 1 ? '' : 's') + ' and ' + next.shifts.length + ' shift' + (next.shifts.length === 1 ? '' : 's') + ' in this file?')) return;
+      state = next;
+      if (isExample) { isExample = false; history.replaceState(null, '', location.pathname); }
+      persist(); render();
+    };
+    reader.readAsText(f);
+  });
+
+  $('add-driver-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var input = $('new-driver'), name = input.value.trim();
+    if (!name) return;
+    state.drivers.push({ id: S.uid('d'), name: name.slice(0, 80) });
+    input.value = '';
+    persist(); render();
+  });
+
+  // Test hook, and the extension point the who's-free helper uses.
+  window.HoursPlanner = {
+    state: function () { return state; },
+    setState: function (s) { state = s; render(); },
+    render: render,
+    _internal: { shiftsOf: shiftsOf, shiftOn: shiftOn, nameOf: nameOf, placeShift: placeShift, dayLabel: dayLabel, hm: hm, today: function () { return today; }, openEditor: openEditor }
+  };
+
+  render();
+})();

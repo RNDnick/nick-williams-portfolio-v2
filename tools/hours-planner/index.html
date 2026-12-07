@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drivers' Hours Rota Planner — Nick Williams</title>
+<meta name="description" content="Lay out a one or two week rota for your drivers and see straight away who can legally take which shift: daily, weekly and fortnightly driving limits and rest, checked as you build. Runs in your browser.">
+
+<link rel="canonical" href="https://builtbynick.co.uk/tools/hours-planner/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nick Williams">
+<meta property="og:title" content="Drivers' Hours Rota Planner">
+<meta property="og:description" content="Build a one or two week driver rota and see who can legally take which shift. Runs in your browser; nothing is sent anywhere.">
+<meta property="og:url" content="https://builtbynick.co.uk/tools/hours-planner/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Drivers' Hours Rota Planner">
+<meta name="twitter:description" content="Build a one or two week driver rota and see who can legally take which shift. Runs in your browser; nothing is sent anywhere.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="hp.css">
+<link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+</head>
+<body>
+
+<header class="tool-topbar no-print">
+  <div class="wrap tool-topbar-inner">
+    <a href="../../" class="brand">Nick Williams</a>
+    <span class="pill tool-live-pill"><span class="dot"></span>Stored only in this browser — nothing is sent anywhere</span>
+    <a class="btn btn-primary btn-small" href="../../#work">More tools →</a>
+  </div>
+</header>
+
+<main class="wrap hp-shell">
+
+  <div class="hp-intro no-print">
+    <a href="../../#work" class="back-link">← Back to the portfolio</a>
+    <span class="eyebrow">Drivers' Hours Rota Planner</span>
+    <h1>Who can drive what, and when</h1>
+    <p class="lede">Lay out a week or two of shifts for your drivers. Past days are part of the same grid, so the planner sees what each driver has already done, and every shift is checked against the daily, weekly and fortnightly driving limits and rest rules as you build. A planning aid, not a legal record.</p>
+  </div>
+
+  <p class="hp-banner no-print" id="example-banner" hidden>Showing example data. Changes you make here are not saved.</p>
+
+  <div class="hp-toolbar no-print">
+    <div class="hp-nav">
+      <button type="button" class="btn btn-secondary btn-small" id="prev-btn" aria-label="Previous period">← Previous</button>
+      <button type="button" class="btn btn-secondary btn-small" id="today-btn">Today</button>
+      <button type="button" class="btn btn-secondary btn-small" id="next-btn" aria-label="Next period">Next →</button>
+      <strong class="hp-range" id="range-label"></strong>
+    </div>
+    <div class="hp-seg" role="group" aria-label="Weeks shown">
+      <button type="button" class="hp-seg-btn" data-weeks="1">1 week</button>
+      <button type="button" class="hp-seg-btn" data-weeks="2">2 weeks</button>
+    </div>
+    <div class="hp-actions">
+      <button type="button" class="btn btn-secondary btn-small" id="copy-week-btn">Copy first week to the next</button>
+      <button type="button" class="btn btn-primary btn-small" id="print-btn">Print rota</button>
+      <button type="button" class="btn btn-secondary btn-small" id="sheets-btn" hidden>Print driver sheets</button>
+      <button type="button" class="btn btn-secondary btn-small" id="csv-btn">Export CSV</button>
+      <button type="button" class="btn btn-secondary btn-small" id="backup-btn">Back up</button>
+      <button type="button" class="btn btn-secondary btn-small" id="import-btn">Import</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+
+  <p class="hp-print-title" id="print-title"></p>
+  <div class="hp-gridwrap" id="grid-wrap" tabindex="0" aria-label="Rota grid"></div>
+  <p class="hp-legend no-print">
+    <span class="hp-key hp-key-breach">Red: breaks a rule</span>
+    <span class="hp-key hp-key-warn">Amber: legal, but uses up an allowance</span>
+    <span>Blank days count as rest. Click any cell to add or change a shift.</span>
+  </p>
+
+  <section class="hp-card hp-problems no-print" id="problems-card" aria-live="polite">
+    <h2>Problems in this period</h2>
+    <div id="problems"></div>
+  </section>
+
+  <section class="hp-card hp-free no-print" id="free-card" hidden>
+    <!-- who's free helper (Task 6) -->
+  </section>
+
+  <section class="hp-card hp-drivers no-print" id="drivers-card">
+    <h2>Drivers</h2>
+    <form id="add-driver-form" class="hp-inline-form" autocomplete="off">
+      <label for="new-driver" class="hp-sr">Driver name</label>
+      <input type="text" id="new-driver" placeholder="Driver name" maxlength="80" required>
+      <button type="submit" class="btn btn-secondary btn-small">Add driver</button>
+    </form>
+    <ul id="driver-list" class="hp-driver-list"></ul>
+    <p class="hp-note">Names are only labels and are stored in this browser, nowhere else. Use first names or initials if you prefer.</p>
+  </section>
+
+  <section class="hp-about no-print">
+    <h2>What this does, and what it can't</h2>
+    <ul>
+      <li><strong>The rules.</strong> The retained EU drivers' hours rules: 9 hours' driving a day (10 hours twice a week), 56 hours a week, 90 hours over two weeks, a daily rest of 11 hours (9 hours up to three times between weekly rests) and a weekly rest of 45 hours (24 hours when reduced). Weeks run Monday to Sunday.</li>
+      <li><strong>Blank days are rest days.</strong> A driver whose hours haven't been entered looks fresh, so the planner is only as good as the history in it. Enter at least the last two weeks per driver (four for the 28-day totals).</li>
+      <li><strong>Simplifications.</strong> A shift belongs to the day it starts, even if it runs past midnight or a week boundary. Breaks and split daily rests are not tracked, and clock changes are not specially handled.</li>
+      <li><strong>Not covered.</strong> Importing tachograph downloads, the 4.5-hour break rule (see the <a href="../tachograph-calculator/">Tachograph Break Calculator</a>), the 48-hour Working Time average (see the <a href="../wtd-calculator/">Working Time Directive Calculator</a>), and exemptions such as multi-manning, ferry crossings and domestic rules for exempt vehicles.</li>
+      <li><strong>Your data.</strong> It lives in this browser only, with no accounts and no server. Clearing your browser data removes it, so use Back up now and then, and Import to restore or to move the rota to another computer.</li>
+    </ul>
+  </section>
+
+</main>
+
+<dialog id="cell-dialog" class="hp-dialog">
+  <form method="dialog" id="cell-form" autocomplete="off">
+    <h2 id="cell-title">Shift</h2>
+    <div class="hp-dialog-grid">
+      <div class="hp-field"><label for="cell-start">Start</label><input type="time" id="cell-start" required></div>
+      <div class="hp-field"><label for="cell-end">End</label><input type="time" id="cell-end" required></div>
+      <div class="hp-field"><label for="cell-hours">Driving hours</label><input type="number" id="cell-hours" min="0" max="24" step="1" value="0" required></div>
+      <div class="hp-field"><label for="cell-mins">Driving minutes</label><input type="number" id="cell-mins" min="0" max="59" step="1" value="0" required></div>
+    </div>
+    <p class="hp-hint">An end time at or before the start time means the shift finishes the next day.</p>
+    <div class="hp-field"><label for="cell-note">Note (optional)</label><input type="text" id="cell-note" maxlength="200"></div>
+    <p class="hp-error" id="cell-error" role="alert" hidden></p>
+    <div class="hp-dialog-actions">
+      <button type="submit" class="btn btn-primary btn-small" id="cell-save" value="save">Save</button>
+      <button type="button" class="btn btn-secondary btn-small" id="cell-off">Mark as off</button>
+      <button type="button" class="btn btn-secondary btn-small hp-danger" id="cell-remove">Clear day</button>
+      <button type="button" class="btn btn-secondary btn-small" id="cell-cancel">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<footer class="site-footer no-print">
+  <div class="wrap">
+    <p class="copyright">© <span id="year">2026</span> Nick Williams. Built with Claude Code. A planning aid, not a legal record.</p>
+    <ul class="footer-links">
+      <li><a href="https://www.linkedin.com/in/nick-williams-2835b914">LinkedIn</a></li>
+      <li><a href="https://github.com/RNDnick">GitHub</a></li>
+      <li><a href="mailto:nick@builtbynick.co.uk">Email</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../shared/main.js"></script>
+<script src="hp-engine.js"></script>
+<script src="hp-store.js"></script>
+<script src="hp.js"></script>
+</body>
+</html>
