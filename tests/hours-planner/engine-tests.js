@@ -324,3 +324,30 @@
     eq(r[1].firstDate, '2026-12-14');
   });
 })();
+
+// ---- Deferred-minor fixes: OFF days and named reasons in the who's-free helper ----
+(function () {
+  var T = HP_TEST, test = T.test, eq = T.eq;
+  function E() { if (!window.HoursPlannerEngine) throw new Error('engine not loaded'); return window.HoursPlannerEngine; }
+  function s(id, driver, date, start, end, mins) { return { id: id, driver: driver, date: date, start: start, end: end, drivingMins: mins }; }
+  var state = { version: 1, drivers: [{ id: 'p', name: 'Pat' }, { id: 'q', name: 'Quin' }], offs: ['p|2026-12-12'],
+    shifts: [s('q1', 'q', '2026-12-13', '06:00', '14:00', 420)] };
+  function one(id, st, start, end) { return E().whoIsFree(st || state, '2026-12-12', '2026-12-12', start || '06:00', end || '15:00', 480).filter(function (r) { return r.driverId === id; })[0]; }
+
+  test('whoIsFree reports a day the driver is marked OFF, and is false for a day that is not', function () {
+    eq(one('p').hasOff, true); eq(one('q').hasOff, false);
+  });
+  test('whoIsFree names the new shift when a reason is about it', function () {
+    var st = { version: 1, drivers: state.drivers, offs: [], shifts: [s('q1', 'q', '2026-12-13', '06:00', '14:00', 420)] };
+    var r = one('q', st, '22:00', '08:00'); // runs into the shift the next morning
+    eq(r.status, 'no');
+    eq(r.details.some(function (d) { return d.onNewShift === true; }), true);
+    eq(r.details.map(function (d) { return d.message; }), r.reasons);
+  });
+  test('whoIsFree names the existing shift (and its date) when a reason is about that one', function () {
+    var st = { version: 1, drivers: state.drivers, offs: [], shifts: [s('q1', 'q', '2026-12-13', '06:00', '14:00', 420)] };
+    var r = one('q', st, '12:00', '22:00'); // only 8h before the 06:00 start the next day
+    var d = r.details.filter(function (x) { return !x.onNewShift; })[0];
+    eq(r.status, 'no'); eq(d.date, '2026-12-13'); eq(d.onNewShift, false);
+  });
+})();

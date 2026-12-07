@@ -15,6 +15,12 @@
     return d.getFullYear() === +p[0] && d.getMonth() === +p[1] - 1 && d.getDate() === +p[2];
   }
 
+  // Length of a shift in minutes; an end at or before the start means it finishes the next day.
+  function span(start, end) {
+    var sm = +start.slice(0, 2) * 60 + +start.slice(3), em = +end.slice(0, 2) * 60 + +end.slice(3);
+    return em > sm ? em - sm : em + 1440 - sm;
+  }
+
   var seq = 0;
   function uid(prefix) { seq++; return prefix + '_' + Date.now().toString(36) + seq.toString(36) + Math.random().toString(36).slice(2, 6); }
 
@@ -31,11 +37,14 @@
       known[d.id] = true;
       out.drivers.push({ id: d.id, name: d.name.trim().slice(0, 80) });
     });
-    var seen = {};
+    var seen = {}, days = {};
     data.shifts.forEach(function (s) {
       if (!s || typeof s.id !== 'string' || seen[s.id] || !known[s.driver] || !validDate(s.date)) return;
       if (!TIME_RE.test(s.start) || !TIME_RE.test(s.end)) return;
       if (typeof s.drivingMins !== 'number' || !isFinite(s.drivingMins) || s.drivingMins < 0 || s.drivingMins > 1440 || Math.round(s.drivingMins) !== s.drivingMins) return;
+      if (s.drivingMins > span(s.start, s.end)) return;       // can't drive for longer than the shift lasts
+      if (days[s.driver + '|' + s.date]) return;               // the planner holds one shift per driver per day: the first wins
+      days[s.driver + '|' + s.date] = true;
       seen[s.id] = true;
       out.shifts.push({ id: s.id, driver: s.driver, date: s.date, start: s.start, end: s.end, drivingMins: s.drivingMins, note: typeof s.note === 'string' ? s.note.slice(0, 200) : '' });
     });
@@ -69,7 +78,7 @@
 
   function csvCell(v) {
     var s = String(v == null ? '' : v);
-    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 

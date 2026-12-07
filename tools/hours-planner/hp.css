@@ -102,16 +102,27 @@
 
 /* ---------- print ---------- */
 @media print {
-  @page { size: A4 landscape; margin: 12mm; }
+  @page { size: A4 landscape; margin: 10mm; }
   body { background: #fff; }
   .no-print, .site-nav { display: none !important; }
   .hp-shell { padding: 0; max-width: none; }
   .hp-print-title { display: block; font-family: var(--font-head); font-size: 16px; margin: 0 0 8px; }
   .hp-gridwrap { overflow: visible; border: 0; }
-  .hp-grid { min-width: 0; font-size: 10px; }
+  /* Tight enough that a full two-week grid (14 day columns plus three totals) fits A4 landscape. */
+  .hp-grid { min-width: 0; width: 100%; font-size: 9px; }
+  .hp-grid th, .hp-grid td { padding: 3px 2px; }
   .hp-th-driver, .hp-td-driver { position: static; min-width: 0; }
+  .hp-grid .hp-th-driver, .hp-grid .hp-td-driver { padding: 3px 4px; }
+  .hp-grid .hp-th-day { min-width: 0; white-space: normal; font-size: 9px; }
+  .hp-grid .hp-th-total, .hp-grid .hp-td-total { min-width: 0; white-space: normal; font-size: 9px; }
+  .hp-grid .hp-td-total strong { font-size: 10px; white-space: nowrap; }
   .hp-td-day { min-width: 0; width: auto; height: auto; }
-  .hp-cell { min-height: 0; padding: 3px 2px; }
+  .hp-name { font-size: 10px; }
+  .hp-rolling { font-size: 8px; }
+  .hp-time { font-size: 9px; white-space: normal; }
+  .hp-clock { white-space: nowrap; }
+  .hp-drive { font-size: 8.5px; }
+  .hp-cell { min-height: 0; padding: 3px 1px; }
   .hp-plus { display: none; }
   .hp-nohist { display: none; }
   .hp-tag { border: 1px solid #000; background: #fff !important; color: #000 !important; }

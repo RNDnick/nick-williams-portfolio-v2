@@ -242,8 +242,19 @@
       var mine = state.shifts.filter(function (s) { return s.driver === d.id; });
       var same = mine.filter(function (s) { return s.date === date; });
       var others = mine.filter(function (s) { return s.date !== date; });
-      var r = check(others, candidate);
-      return { driverId: d.id, name: d.name, status: r.status, reasons: r.newFlags.map(function (f) { return f.message; }), hasShift: same.length > 0, noHistory: noHistory(mine, asOf) };
+      var r = check(others, candidate), dateOf = {};
+      others.forEach(function (s) { dateOf[s.id] = s.date; });
+      // `details` says which shift each reason is about: the new one, or an existing shift (with its date).
+      var details = r.newFlags.map(function (f) {
+        var onNew = f.shiftId === candidate.id;
+        return { message: f.message, severity: f.severity, onNewShift: onNew, date: onNew ? date : dateOf[f.shiftId] };
+      });
+      return {
+        driverId: d.id, name: d.name, status: r.status,
+        reasons: details.map(function (x) { return x.message; }), details: details,
+        hasShift: same.length > 0, hasOff: (state.offs || []).indexOf(d.id + '|' + date) !== -1,
+        noHistory: noHistory(mine, asOf)
+      };
     });
     out.sort(function (a, b) { return ORDER[a.status] - ORDER[b.status] || a.name.localeCompare(b.name); });
     return out.map(function (r) { delete r.name; return r; });

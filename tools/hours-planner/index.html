@@ -70,7 +70,7 @@
 
   <div class="hp-sheets" id="sheets" aria-hidden="true"></div>
   <p class="hp-print-title" id="print-title"></p>
-  <div class="hp-gridwrap" id="grid-wrap" tabindex="0" aria-label="Rota grid"></div>
+  <div class="hp-gridwrap" id="grid-wrap" tabindex="0" role="region" aria-label="Rota grid"></div>
   <p class="hp-legend no-print">
     <span class="hp-key hp-key-breach">Red: breaks a rule</span>
     <span class="hp-key hp-key-warn">Amber: legal, but uses up an allowance</span>
@@ -113,14 +113,14 @@
       <li><strong>The rules.</strong> The retained EU drivers' hours rules: 9 hours' driving a day (10 hours twice a week), 56 hours a week, 90 hours over two weeks, a daily rest of 11 hours (9 hours up to three times between weekly rests) and a weekly rest of 45 hours (24 hours when reduced). Weeks run Monday to Sunday.</li>
       <li><strong>Blank days are rest days.</strong> A driver whose hours haven't been entered looks fresh, so the planner is only as good as the history in it. Enter at least the last two weeks per driver (four for the 28-day totals).</li>
       <li><strong>Simplifications.</strong> A shift belongs to the day it starts, even if it runs past midnight or a week boundary. Breaks and split daily rests are not tracked, and clock changes are not specially handled.</li>
-      <li><strong>Not covered.</strong> Importing tachograph downloads, the 4.5-hour break rule (see the <a href="../tachograph-calculator/">Tachograph Break Calculator</a>), the 48-hour Working Time average (see the <a href="../wtd-calculator/">Working Time Directive Calculator</a>), and exemptions such as multi-manning, ferry crossings and domestic rules for exempt vehicles.</li>
+      <li><strong>Not covered.</strong> Importing tachograph downloads, the make-up of a reduced weekly rest (a reduced rest is flagged amber, but the owed hours are not tracked), the 4.5-hour break rule (see the <a href="../tachograph-calculator/">Tachograph Break Calculator</a>), the 48-hour Working Time average (see the <a href="../wtd-calculator/">Working Time Directive Calculator</a>), and exemptions such as multi-manning, ferry crossings and domestic rules for exempt vehicles.</li>
       <li><strong>Your data.</strong> It lives in this browser only, with no accounts and no server. Clearing your browser data removes it, so use Back up now and then, and Import to restore or to move the rota to another computer.</li>
     </ul>
   </section>
 
 </main>
 
-<dialog id="cell-dialog" class="hp-dialog">
+<dialog id="cell-dialog" class="hp-dialog" aria-labelledby="cell-title">
   <form method="dialog" id="cell-form" autocomplete="off">
     <h2 id="cell-title">Shift</h2>
     <div class="hp-dialog-grid">

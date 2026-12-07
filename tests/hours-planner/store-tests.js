@@ -68,3 +68,33 @@
     eq(st.drivers.length, 6);
   });
 })();
+
+// ---- Deferred-minor fixes: import cleaning and CSV formulas ----
+(function () {
+  var T = HP_TEST, test = T.test, eq = T.eq;
+  function S() { return window.HoursPlannerStore; }
+  function base() { return { version: 1, drivers: [{ id: 'd1', name: 'Sam' }], shifts: [], offs: [] }; }
+
+  test('fromJSON keeps only the first shift when a driver has two on the same day', function () {
+    var st = base();
+    st.shifts.push({ id: 'a', driver: 'd1', date: '2026-12-10', start: '06:00', end: '10:00', drivingMins: 120 });
+    st.shifts.push({ id: 'b', driver: 'd1', date: '2026-12-10', start: '12:00', end: '16:00', drivingMins: 120 });
+    st.shifts.push({ id: 'c', driver: 'd1', date: '2026-12-11', start: '06:00', end: '10:00', drivingMins: 120 });
+    eq(S().fromJSON(JSON.stringify(st)).shifts.map(function (x) { return x.id; }), ['a', 'c']);
+  });
+  test('fromJSON drops a shift whose driving time is longer than the shift itself', function () {
+    var st = base();
+    st.shifts.push({ id: 'a', driver: 'd1', date: '2026-12-10', start: '06:00', end: '07:00', drivingMins: 61 });
+    st.shifts.push({ id: 'b', driver: 'd1', date: '2026-12-11', start: '06:00', end: '07:00', drivingMins: 60 });
+    st.shifts.push({ id: 'c', driver: 'd1', date: '2026-12-12', start: '22:00', end: '06:00', drivingMins: 480 });
+    eq(S().fromJSON(JSON.stringify(st)).shifts.map(function (x) { return x.id; }), ['b', 'c']);
+  });
+  test('toCSV defuses a note that starts with a tab or a carriage return', function () {
+    var st = { version: 1, drivers: [{ id: 'd1', name: 'Sam' }], offs: [], shifts: [
+      { id: 'a', driver: 'd1', date: '2026-12-10', start: '06:00', end: '10:00', drivingMins: 60, note: '\t=1+1' },
+      { id: 'b', driver: 'd1', date: '2026-12-11', start: '06:00', end: '10:00', drivingMins: 60, note: '\r=1+1' }] };
+    var csv = S().toCSV(st, '2026-12-10', '2026-12-11');
+    eq(csv.indexOf(",'\t=1+1") !== -1, true);
+    eq(csv.indexOf(',"\'\r=1+1"') !== -1, true);
+  });
+})();

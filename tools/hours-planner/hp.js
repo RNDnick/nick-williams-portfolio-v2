@@ -130,7 +130,11 @@
       var flags = inf.byShift[s.id] || [], sev = severityOf(flags);
       var nextDay = s.end <= s.start;
       btn.className += ' hp-has' + (sev ? ' hp-' + sev : '');
-      btn.appendChild(h('span', { class: 'hp-time' }, s.start + '–' + s.end + (nextDay ? ' +1' : '')));
+      // The range never splits; in print the "+1" may drop to its own line so a two-week grid fits the page.
+      var tm = h('span', { class: 'hp-time' });
+      tm.appendChild(h('span', { class: 'hp-clock' }, s.start + '–' + s.end));
+      if (nextDay) tm.appendChild(document.createTextNode(' +1'));
+      btn.appendChild(tm);
       btn.appendChild(h('span', { class: 'hp-drive' }, hm(s.drivingMins) + ' driving'));
       if (sev) btn.appendChild(h('span', { class: 'hp-tag' }, sev === 'breach' ? 'Breach' : 'Check'));
       label += s.start + ' to ' + s.end + ', ' + hm(s.drivingMins) + ' driving' + (sev ? (sev === 'breach' ? '. Breaks a rule' : '. Warning') : '');
@@ -182,10 +186,26 @@
   function renderDrivers() {
     var ul = $('driver-list');
     ul.innerHTML = '';
-    state.drivers.forEach(function (d) {
+    state.drivers.forEach(function (d, i) {
       var li = h('li');
       li.appendChild(h('span', { class: 'hp-driver-name' }, d.name));
-      var rn = h('button', { type: 'button', class: 'btn btn-secondary btn-small' }, 'Rename');
+      [['up', '↑', -1], ['down', '↓', 1]].forEach(function (mv) {
+        var b = h('button', { type: 'button', class: 'btn btn-secondary btn-small', 'data-move': d.id + ':' + mv[0], 'aria-label': 'Move ' + d.name + ' ' + mv[0] }, mv[1]);
+        var to = i + mv[2];
+        if (to < 0 || to >= state.drivers.length) b.disabled = true;
+        else b.addEventListener('click', function () {
+          state.drivers.splice(i, 1); state.drivers.splice(to, 0, d);
+          persist(); render();
+          // The list was rebuilt, so put the keyboard focus back on the same driver's button.
+          // (Compared in code rather than in a selector, because imported ids can hold any characters.)
+          var btns = Array.prototype.slice.call(ul.querySelectorAll('[data-move]')).filter(function (x) { return !x.disabled; });
+          var same = btns.filter(function (x) { return x.getAttribute('data-move') === d.id + ':' + mv[0]; })[0]
+            || btns.filter(function (x) { return x.getAttribute('data-move').indexOf(d.id + ':') === 0; })[0];
+          if (same) same.focus();
+        });
+        li.appendChild(b);
+      });
+      var rn =h('button', { type: 'button', class: 'btn btn-secondary btn-small' }, 'Rename');
       rn.setAttribute('aria-label', 'Rename ' + d.name);
       rn.addEventListener('click', function () {
         var v = window.prompt('New name for ' + d.name + ':', d.name);
@@ -238,7 +258,19 @@
     if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
     $('cell-start').focus();
   }
-  function closeEditor() { editing = null; if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); }
+  function closeEditor() {
+    var was = editing;
+    editing = null;
+    if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open');
+    if (was) focusCell(was.driver, was.date);
+  }
+  // The grid is rebuilt after every change, so put the keyboard focus back on the cell that was being edited.
+  // (Compared in code rather than in a selector, because imported ids can hold any characters.)
+  function focusCell(driverId, date) {
+    var cells = Array.prototype.slice.call(document.querySelectorAll('.hp-cell'));
+    var b = cells.filter(function (c) { return c.getAttribute('data-driver') === driverId && c.getAttribute('data-date') === date; })[0];
+    if (b) b.focus();
+  }
 
   function clearDay(driverId, date) {
     state.shifts = state.shifts.filter(function (s) { return !(s.driver === driverId && s.date === date); });
@@ -288,14 +320,19 @@
         btn.setAttribute('aria-label', 'Assign this shift to ' + nameOf(res.driverId));
         btn.addEventListener('click', function () {
           if (res.hasShift && !window.confirm(nameOf(res.driverId) + ' already has a shift on ' + dayLabel(date) + '. Replace it?')) return;
+          if (res.hasOff && !window.confirm(nameOf(res.driverId) + ' is marked OFF on ' + dayLabel(date) + '. Replace the OFF with this shift?')) return;
           view.start = E.weekStart(date) < view.start || E.weekStart(date) >= E.addDays(view.start, 7 * view.weeks) ? E.weekStart(date) : view.start;
           placeShift(res.driverId, date, { start: r.fields.start, end: r.fields.end, drivingMins: r.fields.drivingMins, note: '' });
         });
         top.appendChild(btn);
       }
       li.appendChild(top);
-      res.reasons.forEach(function (why) { li.appendChild(h('div', { class: 'hp-free-why' }, why)); });
+      res.details.forEach(function (d) {
+        var about = d.onNewShift ? 'The shift you\'re planning' : 'Their existing shift on ' + dayLabel(d.date);
+        li.appendChild(h('div', { class: 'hp-free-why' }, about + ': ' + d.message));
+      });
       if (res.hasShift) li.appendChild(h('div', { class: 'hp-free-why' }, 'Already has a shift that day; assigning would replace it.'));
+      if (res.hasOff) li.appendChild(h('div', { class: 'hp-free-why' }, 'Marked OFF that day; assigning would replace the OFF.'));
       if (res.noHistory) li.appendChild(h('div', { class: 'hp-nohist' }, 'No hours entered in the last 14 days, so this assumes none worked.'));
       list.appendChild(li);
     });
@@ -360,7 +397,7 @@
   });
   $('cell-remove').addEventListener('click', function () { clearDay(editing.driver, editing.date); persist(); render(); closeEditor(); });
   $('cell-cancel').addEventListener('click', closeEditor);
-  dlg.addEventListener('cancel', function () { editing = null; });
+  dlg.addEventListener('cancel', function () { var was = editing; editing = null; if (was) setTimeout(function () { focusCell(was.driver, was.date); }, 0); });
 
   $('grid-wrap').addEventListener('click', function (ev) {
     var b = ev.target.closest ? ev.target.closest('.hp-cell') : null;
@@ -382,7 +419,13 @@
     var copyOffs = state.offs.filter(function (o) { return srcDays.indexOf(o.slice(o.indexOf('|') + 1)) !== -1; });
     if (!copy.length && !copyOffs.length) { window.alert('There is nothing to copy: the first week on screen has no shifts.'); return; }
     var existing = state.shifts.filter(function (s) { return dstDays.indexOf(s.date) !== -1; }).length;
-    if (existing && !window.confirm('The following week already has ' + existing + ' shift' + (existing === 1 ? '' : 's') + '. Replace ' + (existing === 1 ? 'it' : 'them') + ' with a copy of this week?')) return;
+    var existingOffs = state.offs.filter(function (o) { return dstDays.indexOf(o.slice(o.indexOf('|') + 1)) !== -1; }).length;
+    if (existing || existingOffs) {
+      var have = [];
+      if (existing) have.push(existing + ' shift' + (existing === 1 ? '' : 's'));
+      if (existingOffs) have.push(existingOffs + ' OFF day' + (existingOffs === 1 ? '' : 's'));
+      if (!window.confirm('The following week already has ' + have.join(' and ') + '. Replace ' + (existing + existingOffs === 1 ? 'it' : 'them') + ' with a copy of this week?')) return;
+    }
     state.shifts = state.shifts.filter(function (s) { return dstDays.indexOf(s.date) === -1; });
     state.offs = state.offs.filter(function (o) { return dstDays.indexOf(o.slice(o.indexOf('|') + 1)) === -1; });
     copy.forEach(function (s) {
