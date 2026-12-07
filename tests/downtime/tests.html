@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Downtime calculator tests</title>
+<meta name="robots" content="noindex">
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 2rem; max-width: 56rem; }
+  #summary { font-weight: 700; font-size: 1.2rem; }
+  .fail { color: #b00020; } .pass { color: #1b7a2b; }
+  pre { margin: 0; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Downtime calculator tests</h1>
+<p id="summary">Running…</p>
+<div id="out"></div>
+<script src="../hours-planner/harness.js"></script>
+<script src="../../tools/downtime-calculator/dt-engine.js"></script>
+<script src="../../tools/downtime-calculator/dt-store.js"></script>
+<script src="engine-tests.js"></script>
+<script src="store-tests.js"></script>
+<script>HP_TEST.finish();</script>
+</body>
+</html>
