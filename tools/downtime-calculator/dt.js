@@ -258,6 +258,7 @@
     calc.rows.forEach(function (r) {
       var tr = h('tr', { class: r.index === calc.chosen ? 'dt-chosen' : false });
       var name = h('td'); name.appendChild(h('div', null, r.name));
+      if (r.index === calc.chosen) name.appendChild(h('div', { class: 'dt-agreedtag' }, 'Agreed option'));
       var bar = h('div', { class: 'dt-bar' }); bar.appendChild(h('i', { style: 'width:' + Math.round(r.annual / max * 100) + '%' })); name.appendChild(bar);
       tr.appendChild(name);
       tr.appendChild(h('td', { class: 'n' }, E.formatMoney(r.spend)));
