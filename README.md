@@ -10,8 +10,9 @@ The tools themselves now live in this repo under `tools/<name>/` and are served 
 `builtbynick.co.uk/tools/<name>/`. They share one stylesheet and script in
 `tools/shared/`. The original site
 ([nick-williams-portfolio](https://github.com/RNDnick/nick-williams-portfolio)) is frozen;
-its old tool addresses forward here. SafeCouple, StageFlow, SubsPaid and the two
-embedded apps (IT Service Desk and Tradesman CRM) are separate projects and stay where
+its old tool addresses forward here. StageFlow lives here too (`tools/stageflow/`, with an
+`import.html` page that takes projects across from its old address). SafeCouple, SubsPaid and
+the two embedded apps (IT Service Desk and Tradesman CRM) are separate projects and stay where
 they are.
 
 ## What's in it

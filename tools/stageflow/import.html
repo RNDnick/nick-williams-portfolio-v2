@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bring your StageFlow projects across</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: Canvas; color: CanvasText; }
+  main { max-width: 36rem; padding: 2rem; }
+  h1 { font-size: 1.4rem; margin: 0 0 .75rem; }
+  ul { margin: .5rem 0 1rem; padding-left: 1.25rem; }
+  .warn { padding: .6rem .8rem; border-radius: 8px; background: rgba(194, 84, 10, .14); border: 1px solid rgba(194, 84, 10, .5); }
+  button, a.btn { display: inline-block; margin: .25rem .5rem .25rem 0; padding: .6rem 1rem; border-radius: 8px; border: 1px solid #C2540A; background: #C2540A; color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  button.alt, a.alt { background: transparent; color: inherit; border-color: GrayText; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bring your StageFlow projects across</h1>
+  <p id="msg">Reading your projects&hellip;</p>
+  <ul id="list" hidden></ul>
+  <p class="warn" id="warn" hidden></p>
+  <p id="actions" hidden>
+    <button type="button" id="go">Bring them across</button>
+    <a class="btn alt" id="skip" href="./">Skip</a>
+  </p>
+</main>
+<script>
+// Projects are stored in the browser, per web address, so they cannot follow StageFlow to its new
+// address by themselves. The old address packs them into this page's URL fragment (which is never
+// sent to a server); this page shows what it found and only saves it after you confirm.
+(function () {
+  var KEY = 'stageflow.state.v1';
+  var msg = document.getElementById('msg'), list = document.getElementById('list'),
+      warn = document.getElementById('warn'), actions = document.getElementById('actions');
+  var packed = location.hash.slice(1);
+  history.replaceState(null, '', location.pathname); // keep the data out of the address bar and history
+
+  function fail(text) { msg.textContent = text; actions.hidden = false; document.getElementById('go').hidden = true; }
+
+  function fromBase64Url(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function unpack(p) {
+    var mode = p.slice(0, 2), bytes = fromBase64Url(p.slice(2));
+    if (mode === 'z.') {
+      if (!('DecompressionStream' in window)) throw new Error('This browser cannot unpack the data.');
+      var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    } else if (mode !== 'p.') throw new Error('Unrecognised data.');
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function validState(s) {
+    return s && Array.isArray(s.projects) && s.projects.every(function (p) {
+      return p && typeof p.id === 'string' && typeof p.name === 'string' && (p.type === 'prince2' || p.type === 'backlog');
+    });
+  }
+
+  function existing() {
+    try { var raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+
+  async function main() {
+    if (!packed) { fail('Nothing to bring across. Open StageFlow at its old address and it will send your projects here.'); return; }
+    var payload;
+    try { payload = await unpack(packed); } catch (e) { fail('Could not read the data: ' + e.message); return; }
+    var state = payload && payload.state;
+    if (!validState(state)) { fail('That does not look like StageFlow data, so nothing was changed.'); return; }
+    var route = typeof payload.route === 'string' && /^#\/[\w\/]*$/.test(payload.route) ? payload.route : '';
+
+    msg.textContent = state.projects.length ? 'Found ' + state.projects.length + ' project' + (state.projects.length === 1 ? '' : 's') + ' at the old address:' : 'The old address has no projects saved, so there is nothing to bring across.';
+    state.projects.forEach(function (p) { var li = document.createElement('li'); li.textContent = p.name; list.appendChild(li); });
+    list.hidden = !state.projects.length;
+
+    var here = existing(), hereCount = here && Array.isArray(here.projects) ? here.projects.length : 0;
+    if (hereCount && JSON.stringify(here) === JSON.stringify(state)) { msg.textContent = 'These projects are already here, so there is nothing to do.'; list.hidden = true; document.getElementById('go').hidden = true; actions.hidden = false; document.getElementById('skip').textContent = 'Open StageFlow'; return; }
+    if (hereCount) { warn.hidden = false; warn.textContent = 'This browser already has ' + hereCount + ' project' + (hereCount === 1 ? '' : 's') + ' at the new address. Bringing the old ones across will replace them.'; }
+    if (!state.projects.length) document.getElementById('go').hidden = true;
+
+    actions.hidden = false;
+    document.getElementById('skip').href = './' + route;
+    document.getElementById('go').addEventListener('click', function () {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { msg.textContent = 'Could not save: ' + e.message; return; }
+      location.replace('./' + route);
+    });
+  }
+  main();
+})();
+</script>
+</body>
+</html>

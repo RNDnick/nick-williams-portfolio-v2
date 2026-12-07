@@ -1,0 +1,12 @@
+{
+  "name": "StageFlow",
+  "short_name": "StageFlow",
+  "description": "Lightweight project planner using PRINCE2-style ideas.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0F1114",
+  "theme_color": "#C2540A",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
