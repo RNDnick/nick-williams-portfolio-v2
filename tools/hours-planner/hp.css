@@ -156,3 +156,6 @@
   .hp-sheet-foot { margin-top: 14px; font-size: 11px; color: #333; }
   body:not(.hp-printing-sheets) .hp-sheets { display: none !important; }
 }
+
+.hp-due { display: block; color: var(--text-muted); font-size: 11.5px; margin-top: 2px; }
+@media print { .hp-due { display: none; } }

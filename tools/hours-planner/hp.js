@@ -24,7 +24,11 @@
     if (text != null) n.textContent = text;
     return n;
   }
-  function persist() { if (!isExample) S.save(state); }
+  function persist() {
+    if (isExample) return;
+    var ok = S.save(state), box = $('save-error');
+    if (box) box.hidden = ok;
+  }
   function download(name, text, type) {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], { type: type }));
@@ -88,6 +92,12 @@
       th.appendChild(h('span', { class: 'hp-name' }, drv.name));
       var r = E.rolling(inf.shifts, today);
       th.appendChild(h('span', { class: 'hp-rolling', title: 'Driving in the 7, 14 and 28 days up to today. History only: no legal limit applies to these figures.' }, '7d ' + hrs(r.d7) + ' · 14d ' + hrs(r.d14) + ' · 28d ' + hrs(r.d28)));
+      inf.res.runs.forEach(function (run) {
+        if (run.firstDate > days[days.length - 1] || run.lastDate < days[0]) return;
+        var due = new Date(run.dueMs);
+        th.appendChild(h('span', { class: 'hp-due', title: 'A weekly rest of at least 24 hours has to start by this time, six days after the first shift of this run of work.' },
+          'Weekly rest due by ' + dayLabel(ymd(due)) + ' ' + pad(due.getHours()) + ':' + pad(due.getMinutes())));
+      });
       if (E.noHistory(inf.shifts, today)) th.appendChild(h('span', { class: 'hp-nohist' }, 'No hours entered in the last 14 days, so totals assume none worked.'));
       tr.appendChild(th);
 
@@ -237,8 +247,9 @@
 
   // Shared check for the editor and the helper. Returns { ok, error, fields: { start, end, drivingMins } }.
   function checkFields(start, end, hoursVal, minsVal) {
-    var mins = (parseInt(hoursVal, 10) || 0) * 60 + (parseInt(minsVal, 10) || 0);
+    var mins = E.parseMinutes(hoursVal, minsVal);
     if (!start || !end) return { ok: false, error: 'Enter a start and an end time.' };
+    if (mins === null) return { ok: false, error: 'Driving time must be whole hours (0 to 24) and whole minutes (0 to 59).' };
     if (start === end) return { ok: false, error: 'The start and end can\'t be the same time.' };
     var sm = +start.slice(0, 2) * 60 + +start.slice(3), em = +end.slice(0, 2) * 60 + +end.slice(3);
     var span = em > sm ? em - sm : em + 1440 - sm;
@@ -397,7 +408,11 @@
     reader.onload = function () {
       var next;
       try { next = S.fromJSON(String(reader.result)); } catch (e) { window.alert(e.message); return; }
-      if ((state.drivers.length || state.shifts.length) && !window.confirm('Replace the current rota with the ' + next.drivers.length + ' driver' + (next.drivers.length === 1 ? '' : 's') + ' and ' + next.shifts.length + ' shift' + (next.shifts.length === 1 ? '' : 's') + ' in this file?')) return;
+      // In example mode the rota on screen is only a demo; what an import would overwrite is the rota saved in this browser.
+      var existing = isExample ? S.load() : state;
+      var incoming = next.drivers.length + ' driver' + (next.drivers.length === 1 ? '' : 's') + ' and ' + next.shifts.length + ' shift' + (next.shifts.length === 1 ? '' : 's') + ' in this file';
+      if ((existing.drivers.length || existing.shifts.length) && !window.confirm(
+        (isExample ? 'This replaces the rota saved in this browser (not the example on screen), which has ' + existing.drivers.length + ' driver' + (existing.drivers.length === 1 ? '' : 's') + ' and ' + existing.shifts.length + ' shift' + (existing.shifts.length === 1 ? '' : 's') + ', with the ' : 'Replace the current rota with the ') + incoming + '?')) return;
       state = next;
       if (isExample) { isExample = false; history.replaceState(null, '', location.pathname); }
       persist(); render();

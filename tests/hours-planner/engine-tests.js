@@ -269,3 +269,58 @@
     var r = one('n', 480); eq(r.status, 'ok'); eq(r.reasons, []);
   });
 })();
+
+// ---- Final review fixes: unpaired weekly rests, strict hours parsing, "rest due by" ----
+(function () {
+  var T = HP_TEST, test = T.test, eq = T.eq, has = T.has, none = T.none;
+  function E() { if (!window.HoursPlannerEngine) throw new Error('engine not loaded'); return window.HoursPlannerEngine; }
+  function s(id, date, start, end, mins) { return { id: id, date: date, start: start, end: end, drivingMins: mins === undefined ? 480 : mins }; }
+  function std(id, date) { return s(id, date, '06:00', '15:00', 480); }
+
+  // Reduced rest Sun 13 22:00 -> Tue 15 06:00 (32h); the next rest starts Mon 21 05:00 (30h), so the week of 14 Dec has none;
+  // the week of 21 Dec then has a reduced 32h rest too. No full 45h rest in 16 days.
+  function chain() {
+    var out = [];
+    ['2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12'].forEach(function (d) { out.push(std('a' + d.slice(8), d)); });
+    out.push(s('sun13', '2026-12-13', '13:00', '22:00'));
+    ['2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18'].forEach(function (d) { out.push(std('b' + d.slice(8), d)); });
+    out.push(s('sat19', '2026-12-19', '14:00', '23:00'));
+    out.push(s('sun20', '2026-12-20', '20:00', '05:00'));
+    out.push(s('tue22', '2026-12-22', '11:00', '20:00'));
+    ['2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26'].forEach(function (d) { out.push(std('c' + d.slice(8), d)); });
+    out.push(s('sun27', '2026-12-27', '13:00', '22:00'));
+    out.push(std('tue29', '2026-12-29'));
+    return out;
+  }
+  test('reduced rests either side of a week with no weekly rest are a pair breach', function () {
+    var f = E().analyse(chain()).flags.filter(function (x) { return x.code === 'weekly-rest-pair'; });
+    eq(f.length > 0, true);
+    eq(f.every(function (x) { return x.severity === 'breach'; }), true);
+  });
+  test('weeks off between two shifts are not read as weeks with no weekly rest', function () {
+    var f = E().analyse([std('a', '2026-12-07'), std('b', '2027-01-04')]).flags;
+    none(f, 'weekly-rest-pair');
+  });
+  test('a week with shifts and no weekly rest beside a regular rest is legal', function () {
+    // regular 63h weekend rest, then a Tue-start run that ends Mon 05:00 next week, then a regular rest again
+    var shifts = [std('a', '2026-12-07'), std('b', '2026-12-08'), std('c', '2026-12-09'), std('d', '2026-12-10'), std('e', '2026-12-11'),
+      std('f', '2026-12-15'), std('g', '2026-12-16'), std('h', '2026-12-17'), std('i', '2026-12-18'), std('j', '2026-12-19'), s('k', '2026-12-20', '20:00', '05:00')];
+    none(E().analyse(shifts).flags, 'weekly-rest-pair');
+  });
+
+  test('parseMinutes accepts whole hours and minutes, blank as zero', function () {
+    eq(E().parseMinutes('8', '30'), 510); eq(E().parseMinutes('', ''), 0); eq(E().parseMinutes('0', '0'), 0); eq(E().parseMinutes(10, 0), 600);
+  });
+  test('parseMinutes rejects decimals, negatives, minutes over 59 and hours over 24', function () {
+    eq(E().parseMinutes('10.5', '0'), null); eq(E().parseMinutes('-2', '0'), null); eq(E().parseMinutes('8', '75'), null);
+    eq(E().parseMinutes('8', '-1'), null); eq(E().parseMinutes('25', '0'), null); eq(E().parseMinutes('abc', '0'), null);
+  });
+
+  test('analyse reports each run with the time its weekly rest is due by', function () {
+    var r = E().analyse([std('a', '2026-12-07'), std('b', '2026-12-08'), std('c', '2026-12-14')]).runs;
+    eq(r.length, 2);
+    eq(r[0].firstDate, '2026-12-07'); eq(r[0].lastDate, '2026-12-08');
+    eq(r[0].dueMs, new Date(2026, 11, 7, 6, 0).getTime() + 144 * 3600000);
+    eq(r[1].firstDate, '2026-12-14');
+  });
+})();

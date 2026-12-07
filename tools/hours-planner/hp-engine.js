@@ -149,19 +149,49 @@
       var c = designated[wk];
       return { weekStart: wk, startMs: c.startMs, endMs: c.endMs, kind: c.mins >= LIMITS.weeklyRegular ? 'regular' : 'reduced', _c: c };
     });
-    weeklyRests.forEach(function (w, i) {
+    weeklyRests.forEach(function (w) {
       if (w.kind !== 'reduced') return;
       flag(w._c.it, 'warn', 'reduced-weekly-rest', 'Reduced weekly rest (under 45h). The shortfall must be made up with an equal block of rest before the end of the third following week.');
-      var prev = weeklyRests[i - 1];
-      if (prev && prev.kind === 'reduced' && prev.weekStart === addDays(w.weekStart, -7)) {
-        flag(w._c.it, 'breach', 'weekly-rest-pair', 'Two reduced weekly rests in a row. In any two consecutive weeks at least one must be a full 45 hours. Extend one of them.');
-      }
     });
+    // Pairs of consecutive weeks, from the first weekly rest to the last: at least one of the two must be a full 45h.
+    // A week with shifts but no weekly rest starting in it counts as not regular; a week with no shifts is rest throughout.
+    function kindOf(wk) {
+      var w = designated[wk];
+      if (w) return w.mins >= LIMITS.weeklyRegular ? 'regular' : 'reduced';
+      return weeks[wk] ? 'none' : 'regular';
+    }
+    var wkKeys = Object.keys(designated).sort(), pairFlagged = {};
+    for (var wk = wkKeys[0]; wk && wk < wkKeys[wkKeys.length - 1]; wk = addDays(wk, 7)) {
+      var nextWk = addDays(wk, 7);
+      if (kindOf(wk) === 'regular' || kindOf(nextWk) === 'regular') continue;
+      var target = designated[nextWk] || designated[wk];
+      if (!target || pairFlagged[target.it.s.id]) continue;
+      pairFlagged[target.it.s.id] = true;
+      flag(target.it, 'breach', 'weekly-rest-pair', 'No full 45-hour weekly rest in two consecutive weeks (a reduced rest, or none at all). At least one of every two weeks must have a full 45 hours. Extend one of them.');
+    }
     weeklyRests.forEach(function (w) { delete w._c; });
 
     flags.sort(function (a, b) { return a._t - b._t; });
     flags.forEach(function (f) { delete f._t; });
-    return { flags: flags, weeks: weeks, weeklyRests: weeklyRests };
+    // Each run of shifts between weekly rests, with the time its next weekly rest must start by ("rest due by").
+    var runInfo = runs.map(function (r) {
+      return { firstDate: r.items[0].s.date, lastDate: r.items[r.items.length - 1].s.date, dueMs: r.items[0].startMs + LIMITS.runHours * 60 * MIN };
+    });
+    return { flags: flags, weeks: weeks, weeklyRests: weeklyRests, runs: runInfo };
+  }
+
+  // Driving time from two form values: whole hours (0-24) and whole minutes (0-59). Blank counts as 0.
+  // Returns minutes, or null when either value is a decimal, negative, out of range or not a number.
+  function parseMinutes(hoursVal, minsVal) {
+    function whole(v, max) {
+      var t = String(v == null ? '' : v).trim();
+      if (t === '') return 0;
+      if (!/^\d+$/.test(t)) return null;
+      var n = parseInt(t, 10);
+      return n > max ? null : n;
+    }
+    var h = whole(hoursVal, 24), m = whole(minsVal, 59);
+    return h === null || m === null ? null : h * 60 + m;
   }
 
   // Driving minutes in the 7, 14 and 28 days ending on (and including) asOf. History only: no legal limit applies.
@@ -219,5 +249,5 @@
     return out.map(function (r) { delete r.name; return r; });
   }
 
-  window.HoursPlannerEngine = { LIMITS: LIMITS, addDays: addDays, weekStart: weekStart, interval: interval, analyse: analyse, rolling: rolling, weekView: weekView, check: check, noHistory: noHistory, whoIsFree: whoIsFree };
+  window.HoursPlannerEngine = { LIMITS: LIMITS, addDays: addDays, weekStart: weekStart, interval: interval, analyse: analyse, rolling: rolling, weekView: weekView, check: check, noHistory: noHistory, whoIsFree: whoIsFree, parseMinutes: parseMinutes };
 })();
