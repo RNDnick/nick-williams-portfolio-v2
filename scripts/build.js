@@ -51,7 +51,14 @@ function inline(text) {
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+      // Links to other sites open in a new tab so readers don't lose this one;
+      // links within builtbynick.co.uk (or relative ones) stay in the same tab.
+      const external = /^https?:\/\//i.test(url) && !/^https?:\/\/(www\.)?builtbynick\.co\.uk(\/|$)/i.test(url);
+      return external
+        ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`
+        : `<a href="${url}">${label}</a>`;
+    });
 }
 
 function mdToHtml(md) {
