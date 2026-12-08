@@ -34,7 +34,7 @@ If you aren't sure, ask your pharmacist. It's a two-minute conversation and it's
 
 When you drive for a living, your licence is your job. A drink or drug-driving ban isn't an inconvenience to work around with lifts and public transport. It can end a career, and a conviction that stays on your licence for 11 years follows you to every future employer and insurer.
 
-The stakes are higher on the road as well. A lorry weighs up to 44 tonnes, and anything that slows your reactions or dulls your judgement turns a near miss into something much worse. That's why most haulage and logistics firms already have their own drug and alcohol policies, and many test drivers as a condition of the job, well beyond anything the police are doing this month.
+The stakes are higher on the road as well. A lorry weighs up to 44 tonnes, and anything that slows your reactions or dulls your judgement could turn a near miss into something much worse. That's why most haulage and logistics firms already have their own drug and alcohol policies, and many test drivers as a condition of the job, well beyond anything the police are doing this month.
 
 Professional driving also has its own pressure points at this time of year. Christmas is peak season for deliveries, shifts are long and the weather is poor. Tiredness is a road risk of its own, and the temptation to reach for something to get through a run should be treated with the same caution as anything else that affects how you drive.
 
@@ -44,6 +44,6 @@ From my time in IT operations, I've always thought the best safety controls are 
 
 For most drivers this crackdown changes nothing, because most people already do the right thing. But it's a good moment for a quick personal check.
 
-If you take any prescribed or over-the-counter medicine, read the leaflet and, if in doubt, ask a pharmacist whether it's safe to drive on. Don't rely on feeling fine the morning after a night out, whether that night involved alcohol or anything else. If you drive for work, know your employer's policy and what it says about medicines, because you may need to declare them.
+If you take any prescribed or over-the-counter medicine, ask a pharmacist whether it's safe to drive on. Don't rely on feeling fine the morning after a night out, whether that night involved alcohol or anything else. If you drive for work, know your employer's policy and what it says about medicines, because you may need to declare them.
 
 And if you're planning to celebrate, plan how you're getting home before you go out. With thousands of extra tests on the roads every day this month, the odds of being stopped have gone up. More importantly, so has the chance of getting home safely.
