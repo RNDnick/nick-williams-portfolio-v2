@@ -1,5 +1,5 @@
 ---
-title: From IT Ops Manager to LGV driver: the tools I wish I'd had
+title: From IT Operations Manager to LGV driver: the tools I wish I'd had
 date: 2026-02-05
 category: Career
 readTime: 8
