@@ -10,7 +10,7 @@ People ask why I left IT operations management for driving HGVs more often than 
 
 ## The instinct doesn't change jobs
 
-14 years managing IT operations teaches you a particular reflex: when a process is annoying enough, and common enough, you stop tolerating it and start automating it. Password resets, asset audits, onboarding checklists — if I did something more than twice, I usually ended up scripting it or building a small internal tool for it.
+18 years in IT, including 9 in management, teaches you a particular reflex: when a process is annoying enough, and common enough, you stop tolerating it and start automating it. Password resets, asset audits, onboarding checklists — if I did something more than twice, I usually ended up scripting it or building a small internal tool for it.
 
 Get behind the wheel of an HGV and the annoyances are different, but the shape of the problem is identical. Working out whether you're inside the Working Time Directive rules by cross-referencing paper regulations mid-shift is exactly the kind of fiddly, rule-based, do-it-by-hand process that used to drive me to build something in IT. So I did it again.
 

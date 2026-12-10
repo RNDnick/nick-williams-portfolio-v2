@@ -10,7 +10,7 @@ I'd been meaning to build something for years. Not a big something — just one 
 
 ## Why this one first
 
-Every network engineer ends up with their own scrap of paper, spreadsheet, or half-remembered formula for working out host ranges and broadcast addresses from a CIDR block. I must have redone that calculation a thousand times over 14 years, and there's no reason it should take longer than typing in an address.
+Every network engineer ends up with their own scrap of paper, spreadsheet, or half-remembered formula for working out host ranges and broadcast addresses from a CIDR block. I must have redone that calculation a thousand times over 18 years, and there's no reason it should take longer than typing in an address.
 
 It's also a self-contained problem. No accounts, no data to store, no edge cases that only show up in production. Input a network address and a prefix, get back the broadcast address, the usable host range, and the subnet mask. That made it a good first test of whether I could actually ship something with Claude Code in an evening, rather than a weekend.
 
