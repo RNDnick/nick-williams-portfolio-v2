@@ -1,0 +1,1041 @@
+{
+ "version": 1,
+ "generated": "2026-12-16T19:42:38.646Z",
+ "month": "2026-12",
+ "released": "2026-12-08",
+ "sources": {
+  "msrc": {
+   "checked": "2026-12-16T19:42:38.646Z"
+  },
+  "kev": {
+   "checked": "2026-12-16T19:42:38.646Z"
+  },
+  "epss": {
+   "checked": "2026-12-16T19:42:38.646Z"
+  },
+  "issues": {
+   "checked": "2026-12-16T19:42:38.646Z"
+  }
+ },
+ "products": {
+  "win11": {
+   "updates": [
+    {
+     "id": "win11-win11",
+     "name": "",
+     "kbs": [
+      {
+       "kb": "5143579",
+       "url": "https://support.microsoft.com/help/5143579",
+       "versions": [
+        "24H2",
+        "25H2",
+        "26H2"
+       ],
+       "read": {
+        "status": "listed",
+        "issues": [
+         {
+          "id": "bluetooth-hands-free-calling-might-fail-after-installing-windows-updates",
+          "title": "Bluetooth hands-free calling might fail after installing Windows updates",
+          "text": "After installing the December 2026 Windows security update, some Windows devices might experience issues with Bluetooth Hands-Free Profile (HFP) functionality, preventing users from making or receiving calls through applications that rely on Bluetooth hands-free connectivity. Affected devices might successfully…",
+          "fixed": "KB5143899",
+          "workaround": true
+         },
+         {
+          "id": "files-synced-through-autodesk-desktop-connector-might-become-unreadable",
+          "title": "Files synced through Autodesk Desktop Connector might become unreadable",
+          "text": "After installing this update, some devices using Autodesk Desktop Connector might experience issues when synchronizing updated files from the cloud.",
+          "fixed": "",
+          "workaround": true
+         },
+         {
+          "id": "some-devices-might-fail-to-install-this-update-with-error-0x800f081f",
+          "title": "Some devices might fail to install this update with error 0x800f081f",
+          "text": "Some devices fail to install this update and show error 0x800f081f. This update might download successfully but the installation fails, sometimes after reaching 99%. This issue might occur on devices after a Windows update released on or after October 28, 2026 (such as KB5127936) has been installed.",
+          "fixed": "",
+          "workaround": false
+         },
+         {
+          "id": "high-cpu-usage-and-slow-sign-in-on-some-devices-with-november-2026-update",
+          "title": "High CPU usage and slow sign-in on some devices with November 2026 update",
+          "text": "After installing the November 2026 Windows security update KB5132061 and later updates, some Windows 11 devices might experience elevated CPU usage, delays with startup or sign-in, and applications or input that might stop responding. This issue has been reported in virtual desktop infrastructure (VDI) environments.",
+          "fixed": "",
+          "workaround": true
+         }
+        ]
+       }
+      },
+      {
+       "kb": "5143578",
+       "url": "https://support.microsoft.com/help/5143578",
+       "versions": [
+        "26H1"
+       ],
+       "read": {
+        "status": "listed",
+        "issues": [
+         {
+          "id": "bluetooth-hands-free-calling-might-fail-after-installing-windows-updates",
+          "title": "Bluetooth hands-free calling might fail after installing Windows updates",
+          "text": "After installing the December 2026 Windows security update, some Windows devices might experience issues with Bluetooth Hands-Free Profile (HFP) functionality, preventing users from making or receiving calls through applications that rely on Bluetooth hands-free connectivity. Affected devices might successfully…",
+          "fixed": "KB5143901",
+          "workaround": true
+         },
+         {
+          "id": "high-cpu-usage-and-slow-sign-in-on-some-devices-with-november-2026-update",
+          "title": "High CPU usage and slow sign-in on some devices with November 2026 update",
+          "text": "After installing the November 2026 Windows security update KB5132059 and later updates, some Windows 11 devices might experience elevated CPU usage, delays with startup or sign-in, and applications or input that might stop responding. This issue has been reported in virtual desktop infrastructure (VDI) environments.",
+          "fixed": "",
+          "workaround": true
+         }
+        ]
+       }
+      }
+     ],
+     "total": 754,
+     "critical": 64,
+     "likely": 35,
+     "flaws": [
+      {
+       "cve": "CVE-2026-105519",
+       "title": "Microsoft Internet Information Services Remote Code Execution",
+       "exploited": true,
+       "kev": true,
+       "public": true,
+       "moreLikely": true,
+       "epss": 0.958,
+       "remote": true,
+       "critical": true,
+       "role": "iis",
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"
+      },
+      {
+       "cve": "CVE-2026-135312",
+       "title": "Windows Narrator Elevation of Privilege",
+       "public": true,
+       "epss": 0.008,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-135312"
+      },
+      {
+       "cve": "CVE-2026-135353",
+       "title": "Windows OLE Remote Code Execution",
+       "moreLikely": true,
+       "epss": 0.056,
+       "remote": true,
+       "critical": true,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-135353"
+      },
+      {
+       "cve": "CVE-2026-145705",
+       "title": "HTTP.sys Information Disclosure",
+       "epss": 0.769,
+       "remote": true,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
+      }
+     ],
+     "issues": [
+      {
+       "id": "bluetooth-hands-free-calling-might-fail-after-installing-windows-updates",
+       "title": "Bluetooth hands-free calling might fail after installing Windows updates",
+       "text": "After installing the December 2026 Windows security update, some Windows devices might experience issues with Bluetooth Hands-Free Profile (HFP) functionality, preventing users from making or receiving calls through applications that rely on Bluetooth hands-free connectivity. Affected devices might successfully…",
+       "fixed": "KB5143899",
+       "workaround": true
+      },
+      {
+       "id": "files-synced-through-autodesk-desktop-connector-might-become-unreadable",
+       "title": "Files synced through Autodesk Desktop Connector might become unreadable",
+       "text": "After installing this update, some devices using Autodesk Desktop Connector might experience issues when synchronizing updated files from the cloud.",
+       "fixed": "",
+       "workaround": true
+      },
+      {
+       "id": "some-devices-might-fail-to-install-this-update-with-error-0x800f081f",
+       "title": "Some devices might fail to install this update with error 0x800f081f",
+       "text": "Some devices fail to install this update and show error 0x800f081f. This update might download successfully but the installation fails, sometimes after reaching 99%. This issue might occur on devices after a Windows update released on or after October 28, 2026 (such as KB5127936) has been installed.",
+       "fixed": "",
+       "workaround": false
+      },
+      {
+       "id": "high-cpu-usage-and-slow-sign-in-on-some-devices-with-november-2026-update",
+       "title": "High CPU usage and slow sign-in on some devices with November 2026 update",
+       "text": "After installing the November 2026 Windows security update KB5132061 and later updates, some Windows 11 devices might experience elevated CPU usage, delays with startup or sign-in, and applications or input that might stop responding. This issue has been reported in virtual desktop infrastructure (VDI) environments.",
+       "fixed": "",
+       "workaround": true
+      }
+     ],
+     "issueStatus": "listed"
+    },
+    {
+     "id": "win11-netfx",
+     "name": ".NET Framework update",
+     "kbs": [
+      {
+       "kb": "5138063",
+       "url": "https://support.microsoft.com/help/5138063",
+       "versions": [
+        "3.5"
+       ],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      },
+      {
+       "kb": "5137299",
+       "url": "https://support.microsoft.com/help/5137299",
+       "versions": [
+        "3.5 and 4.8.1"
+       ],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      },
+      {
+       "kb": "5137297",
+       "url": "https://support.microsoft.com/help/5137297",
+       "versions": [
+        "4.8.1"
+       ],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      }
+     ],
+     "total": 1,
+     "critical": 1,
+     "likely": 0,
+     "flaws": [
+      {
+       "cve": "CVE-2026-142748",
+       "title": ".NET Framework Remote Code Execution",
+       "exploited": true,
+       "kev": true,
+       "moreLikely": true,
+       "epss": 1,
+       "remote": true,
+       "critical": true,
+       "role": "iis",
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748"
+      }
+     ],
+     "issues": [],
+     "issueStatus": "none"
+    }
+   ],
+   "noFix": []
+  },
+  "win10": {
+   "updates": [
+    {
+     "id": "win10-win10",
+     "name": "",
+     "kbs": [
+      {
+       "kb": "5143583",
+       "url": "https://support.microsoft.com/help/5143583",
+       "versions": [],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      }
+     ],
+     "total": 669,
+     "critical": 56,
+     "likely": 27,
+     "flaws": [
+      {
+       "cve": "CVE-2026-105519",
+       "title": "Microsoft Internet Information Services Remote Code Execution",
+       "exploited": true,
+       "kev": true,
+       "public": true,
+       "moreLikely": true,
+       "epss": 0.958,
+       "remote": true,
+       "critical": true,
+       "role": "iis",
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"
+      },
+      {
+       "cve": "CVE-2026-135353",
+       "title": "Windows OLE Remote Code Execution",
+       "moreLikely": true,
+       "epss": 0.056,
+       "remote": true,
+       "critical": true,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-135353"
+      },
+      {
+       "cve": "CVE-2026-145705",
+       "title": "HTTP.sys Information Disclosure",
+       "epss": 0.769,
+       "remote": true,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
+      }
+     ],
+     "issues": [],
+     "issueStatus": "none"
+    },
+    {
+     "id": "win10-netfx",
+     "name": ".NET Framework update",
+     "kbs": [
+      {
+       "kb": "5137288",
+       "url": "https://support.microsoft.com/help/5137288",
+       "versions": [
+        "3.5 and 4.8"
+       ],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      },
+      {
+       "kb": "5137285",
+       "url": "https://support.microsoft.com/help/5137285",
+       "versions": [
+        "3.5 and 4.8.1"
+       ],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      }
+     ],
+     "total": 1,
+     "critical": 1,
+     "likely": 0,
+     "flaws": [
+      {
+       "cve": "CVE-2026-142748",
+       "title": ".NET Framework Remote Code Execution",
+       "exploited": true,
+       "kev": true,
+       "moreLikely": true,
+       "epss": 1,
+       "remote": true,
+       "critical": true,
+       "role": "iis",
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748"
+      }
+     ],
+     "issues": [],
+     "issueStatus": "none"
+    }
+   ],
+   "noFix": []
+  },
+  "ws2025": {
+   "updates": [
+    {
+     "id": "ws2025-ws2025",
+     "name": "",
+     "kbs": [
+      {
+       "kb": "5143580",
+       "url": "https://support.microsoft.com/help/5143580",
+       "versions": [],
+       "read": {
+        "status": "listed",
+        "issues": [
+         {
+          "id": "windows-server-update-services-wsus-does-not-display-error-details",
+          "title": "Windows Server Update Services (WSUS) does not display error details",
+          "text": "After installing KB5070881 or later updates, Windows Server Update Services (WSUS) does not display synchronization error details within its error reporting. This functionality is temporarily removed to address the Remote Code Execution Vulnerability, CVE-2025-59287.",
+          "fixed": "",
+          "workaround": false
+         }
+        ]
+       }
+      }
+     ],
+     "total": 774,
+     "critical": 66,
+     "likely": 34,
+     "flaws": [
+      {
+       "cve": "CVE-2026-105519",
+       "title": "Microsoft Internet Information Services Remote Code Execution",
+       "exploited": true,
+       "kev": true,
+       "public": true,
+       "moreLikely": true,
+       "epss": 0.958,
+       "remote": true,
+       "critical": true,
+       "role": "iis",
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"
+      },
+      {
+       "cve": "CVE-2026-135312",
+       "title": "Windows Narrator Elevation of Privilege",
+       "public": true,
+       "epss": 0.008,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-135312"
+      },
+      {
+       "cve": "CVE-2026-135353",
+       "title": "Windows OLE Remote Code Execution",
+       "moreLikely": true,
+       "epss": 0.056,
+       "remote": true,
+       "critical": true,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-135353"
+      },
+      {
+       "cve": "CVE-2026-145705",
+       "title": "HTTP.sys Information Disclosure",
+       "epss": 0.769,
+       "remote": true,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
+      }
+     ],
+     "issues": [
+      {
+       "id": "windows-server-update-services-wsus-does-not-display-error-details",
+       "title": "Windows Server Update Services (WSUS) does not display error details",
+       "text": "After installing KB5070881 or later updates, Windows Server Update Services (WSUS) does not display synchronization error details within its error reporting. This functionality is temporarily removed to address the Remote Code Execution Vulnerability, CVE-2025-59287.",
+       "fixed": "",
+       "workaround": false
+      }
+     ],
+     "issueStatus": "listed"
+    },
+    {
+     "id": "ws2025-netfx",
+     "name": ".NET Framework update",
+     "kbs": [
+      {
+       "kb": "5137282",
+       "url": "https://support.microsoft.com/help/5137282",
+       "versions": [
+        "3.5 and 4.8.1"
+       ],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      }
+     ],
+     "total": 1,
+     "critical": 1,
+     "likely": 0,
+     "flaws": [
+      {
+       "cve": "CVE-2026-142748",
+       "title": ".NET Framework Remote Code Execution",
+       "exploited": true,
+       "kev": true,
+       "moreLikely": true,
+       "epss": 1,
+       "remote": true,
+       "critical": true,
+       "role": "iis",
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748"
+      }
+     ],
+     "issues": [],
+     "issueStatus": "none"
+    }
+   ],
+   "noFix": []
+  },
+  "ws2022": {
+   "updates": [
+    {
+     "id": "ws2022-ws2022",
+     "name": "",
+     "kbs": [
+      {
+       "kb": "5143584",
+       "url": "https://support.microsoft.com/help/5143584",
+       "versions": [],
+       "read": {
+        "status": "listed",
+        "issues": [
+         {
+          "id": "windows-server-update-services-wsus-does-not-display-error-details",
+          "title": "Windows Server Update Services (WSUS) does not display error details",
+          "text": "After installing KB5070884 or later updates, Windows Server Update Services (WSUS) does not display synchronization error details within its error reporting. This functionality is temporarily removed to address the Remote Code Execution Vulnerability, CVE-2025-59287.",
+          "fixed": "",
+          "workaround": false
+         }
+        ]
+       }
+      }
+     ],
+     "total": 715,
+     "critical": 61,
+     "likely": 30,
+     "flaws": [
+      {
+       "cve": "CVE-2026-105519",
+       "title": "Microsoft Internet Information Services Remote Code Execution",
+       "exploited": true,
+       "kev": true,
+       "public": true,
+       "moreLikely": true,
+       "epss": 0.958,
+       "remote": true,
+       "critical": true,
+       "role": "iis",
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"
+      },
+      {
+       "cve": "CVE-2026-135353",
+       "title": "Windows OLE Remote Code Execution",
+       "moreLikely": true,
+       "epss": 0.056,
+       "remote": true,
+       "critical": true,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-135353"
+      },
+      {
+       "cve": "CVE-2026-145705",
+       "title": "HTTP.sys Information Disclosure",
+       "epss": 0.769,
+       "remote": true,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
+      }
+     ],
+     "issues": [
+      {
+       "id": "windows-server-update-services-wsus-does-not-display-error-details",
+       "title": "Windows Server Update Services (WSUS) does not display error details",
+       "text": "After installing KB5070884 or later updates, Windows Server Update Services (WSUS) does not display synchronization error details within its error reporting. This functionality is temporarily removed to address the Remote Code Execution Vulnerability, CVE-2025-59287.",
+       "fixed": "",
+       "workaround": false
+      }
+     ],
+     "issueStatus": "listed"
+    },
+    {
+     "id": "ws2022-netfx",
+     "name": ".NET Framework update",
+     "kbs": [
+      {
+       "kb": "5137287",
+       "url": "https://support.microsoft.com/help/5137287",
+       "versions": [
+        "3.5 and 4.8"
+       ],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      },
+      {
+       "kb": "5137284",
+       "url": "https://support.microsoft.com/help/5137284",
+       "versions": [
+        "3.5 and 4.8.1"
+       ],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      }
+     ],
+     "total": 1,
+     "critical": 1,
+     "likely": 0,
+     "flaws": [
+      {
+       "cve": "CVE-2026-142748",
+       "title": ".NET Framework Remote Code Execution",
+       "exploited": true,
+       "kev": true,
+       "moreLikely": true,
+       "epss": 1,
+       "remote": true,
+       "critical": true,
+       "role": "iis",
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748"
+      }
+     ],
+     "issues": [],
+     "issueStatus": "none"
+    }
+   ],
+   "noFix": []
+  },
+  "ws2019": {
+   "updates": [
+    {
+     "id": "ws2019-ws2019",
+     "name": "",
+     "kbs": [
+      {
+       "kb": "5143582",
+       "url": "https://support.microsoft.com/help/5143582",
+       "versions": [],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      }
+     ],
+     "total": 678,
+     "critical": 57,
+     "likely": 27,
+     "flaws": [
+      {
+       "cve": "CVE-2026-105519",
+       "title": "Microsoft Internet Information Services Remote Code Execution",
+       "exploited": true,
+       "kev": true,
+       "public": true,
+       "moreLikely": true,
+       "epss": 0.958,
+       "remote": true,
+       "critical": true,
+       "role": "iis",
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"
+      },
+      {
+       "cve": "CVE-2026-135353",
+       "title": "Windows OLE Remote Code Execution",
+       "moreLikely": true,
+       "epss": 0.056,
+       "remote": true,
+       "critical": true,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-135353"
+      },
+      {
+       "cve": "CVE-2026-145705",
+       "title": "HTTP.sys Information Disclosure",
+       "epss": 0.769,
+       "remote": true,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
+      }
+     ],
+     "issues": [],
+     "issueStatus": "none"
+    },
+    {
+     "id": "ws2019-netfx",
+     "name": ".NET Framework update",
+     "kbs": [
+      {
+       "kb": "5137290",
+       "url": "https://support.microsoft.com/help/5137290",
+       "versions": [
+        "3.5 and 4.6.2/4.7/4.7.1/4.7.2"
+       ],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      },
+      {
+       "kb": "5137289",
+       "url": "https://support.microsoft.com/help/5137289",
+       "versions": [
+        "3.5 and 4.8"
+       ],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      }
+     ],
+     "total": 1,
+     "critical": 1,
+     "likely": 0,
+     "flaws": [
+      {
+       "cve": "CVE-2026-142748",
+       "title": ".NET Framework Remote Code Execution",
+       "exploited": true,
+       "kev": true,
+       "moreLikely": true,
+       "epss": 1,
+       "remote": true,
+       "critical": true,
+       "role": "iis",
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748"
+      }
+     ],
+     "issues": [],
+     "issueStatus": "none"
+    }
+   ],
+   "noFix": []
+  },
+  "ws2016": {
+   "updates": [
+    {
+     "id": "ws2016-ws2016",
+     "name": "",
+     "kbs": [
+      {
+       "kb": "5143581",
+       "url": "https://support.microsoft.com/help/5143581",
+       "versions": [],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      }
+     ],
+     "total": 607,
+     "critical": 49,
+     "likely": 22,
+     "flaws": [
+      {
+       "cve": "CVE-2026-105519",
+       "title": "Microsoft Internet Information Services Remote Code Execution",
+       "exploited": true,
+       "kev": true,
+       "public": true,
+       "moreLikely": true,
+       "epss": 0.958,
+       "remote": true,
+       "critical": true,
+       "role": "iis",
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"
+      },
+      {
+       "cve": "CVE-2026-135353",
+       "title": "Windows OLE Remote Code Execution",
+       "moreLikely": true,
+       "epss": 0.056,
+       "remote": true,
+       "critical": true,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-135353"
+      }
+     ],
+     "issues": [],
+     "issueStatus": "none"
+    },
+    {
+     "id": "ws2016-netfx",
+     "name": ".NET Framework update",
+     "kbs": [
+      {
+       "kb": "5143581",
+       "url": "https://support.microsoft.com/help/5143581",
+       "versions": [
+        "3.5 and 4.6.2/4.7/4.7.1/4.7.2"
+       ],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      },
+      {
+       "kb": "5137295",
+       "url": "https://support.microsoft.com/help/5137295",
+       "versions": [
+        "4.8"
+       ],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      }
+     ],
+     "total": 1,
+     "critical": 1,
+     "likely": 0,
+     "flaws": [
+      {
+       "cve": "CVE-2026-142748",
+       "title": ".NET Framework Remote Code Execution",
+       "exploited": true,
+       "kev": true,
+       "moreLikely": true,
+       "epss": 1,
+       "remote": true,
+       "critical": true,
+       "role": "iis",
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748"
+      }
+     ],
+     "issues": [],
+     "issueStatus": "none"
+    }
+   ],
+   "noFix": []
+  },
+  "exchange": {
+   "updates": [
+    {
+     "id": "exchange-exchange",
+     "name": "",
+     "kbs": [
+      {
+       "kb": "5133456",
+       "url": "https://support.microsoft.com/help/5133456",
+       "versions": [
+        "SE CU1"
+       ],
+       "read": {
+        "status": "unstated",
+        "issues": []
+       }
+      },
+      {
+       "kb": "5133455",
+       "url": "https://support.microsoft.com/help/5133455",
+       "versions": [
+        "SE RTM"
+       ],
+       "read": {
+        "status": "unstated",
+        "issues": []
+       }
+      }
+     ],
+     "total": 13,
+     "critical": 4,
+     "likely": 1,
+     "flaws": [
+      {
+       "cve": "CVE-2026-132569",
+       "title": "Microsoft Exchange Server Remote Code Execution",
+       "moreLikely": true,
+       "epss": 0.027,
+       "remote": true,
+       "critical": true,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-132569"
+      }
+     ],
+     "issues": [],
+     "issueStatus": "unstated"
+    }
+   ],
+   "noFix": [
+    {
+     "cve": "CVE-2026-145693",
+     "title": "Microsoft Exchange Server Spoofing",
+     "exploited": true,
+     "kev": true,
+     "moreLikely": true,
+     "epss": 0.303,
+     "critical": true,
+     "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145693"
+    }
+   ]
+  },
+  "sharepoint": {
+   "updates": [
+    {
+     "id": "sharepoint-sharepoint",
+     "name": "",
+     "kbs": [
+      {
+       "kb": "5002953",
+       "url": "https://support.microsoft.com/help/5002953",
+       "versions": [
+        "Subscription Edition"
+       ],
+       "read": {
+        "status": "unstated",
+        "issues": []
+       }
+      }
+     ],
+     "total": 46,
+     "critical": 3,
+     "likely": 2,
+     "flaws": [
+      {
+       "cve": "CVE-2026-130196",
+       "title": "Microsoft Office SharePoint Remote Code Execution",
+       "moreLikely": true,
+       "epss": 0.106,
+       "remote": true,
+       "critical": true,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-130196"
+      },
+      {
+       "cve": "CVE-2026-136562",
+       "title": "Microsoft Office SharePoint Remote Code Execution",
+       "moreLikely": true,
+       "epss": 0.054,
+       "remote": true,
+       "critical": true,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-136562"
+      }
+     ],
+     "issues": [],
+     "issueStatus": "unstated"
+    }
+   ],
+   "noFix": []
+  },
+  "sql": {
+   "updates": [
+    {
+     "id": "sql-sql",
+     "name": "",
+     "kbs": [
+      {
+       "kb": "5136063",
+       "url": "https://support.microsoft.com/help/5136063",
+       "versions": [
+        "2017 GDR"
+       ],
+       "read": {
+        "status": "unstated",
+        "issues": []
+       }
+      },
+      {
+       "kb": "5136062",
+       "url": "https://support.microsoft.com/help/5136062",
+       "versions": [
+        "2017 CU31"
+       ],
+       "read": {
+        "status": "unstated",
+        "issues": []
+       }
+      },
+      {
+       "kb": "5133578",
+       "url": "https://support.microsoft.com/help/5133578",
+       "versions": [
+        "2022 CU28"
+       ],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      },
+      {
+       "kb": "5136060",
+       "url": "https://support.microsoft.com/help/5136060",
+       "versions": [
+        "2019 CU32"
+       ],
+       "read": {
+        "status": "unstated",
+        "issues": []
+       }
+      },
+      {
+       "kb": "5133577",
+       "url": "https://support.microsoft.com/help/5133577",
+       "versions": [
+        "2025 CU11"
+       ],
+       "read": {
+        "status": "none",
+        "issues": []
+       }
+      },
+      {
+       "kb": "5136061",
+       "url": "https://support.microsoft.com/help/5136061",
+       "versions": [
+        "2019 GDR"
+       ],
+       "read": {
+        "status": "unstated",
+        "issues": []
+       }
+      },
+      {
+       "kb": "5136058",
+       "url": "https://support.microsoft.com/help/5136058",
+       "versions": [
+        "2025 GDR"
+       ],
+       "read": {
+        "status": "unstated",
+        "issues": []
+       }
+      },
+      {
+       "kb": "5136059",
+       "url": "https://support.microsoft.com/help/5136059",
+       "versions": [
+        "2022 GDR"
+       ],
+       "read": {
+        "status": "unstated",
+        "issues": []
+       }
+      }
+     ],
+     "total": 107,
+     "critical": 0,
+     "likely": 0,
+     "flaws": [],
+     "issues": [],
+     "issueStatus": "unstated"
+    }
+   ],
+   "noFix": []
+  },
+  "office": {
+   "updates": [
+    {
+     "id": "office-office",
+     "name": "",
+     "kbs": [
+      {
+       "kb": "",
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-122553",
+       "versions": [
+        "Microsoft 365 Apps"
+       ]
+      },
+      {
+       "kb": "",
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-122599",
+       "versions": [
+        "Office LTSC 2021",
+        "Office LTSC 2024"
+       ]
+      }
+     ],
+     "total": 217,
+     "critical": 20,
+     "likely": 1,
+     "flaws": [],
+     "issues": [],
+     "issueStatus": "unstated"
+    }
+   ],
+   "noFix": []
+  },
+  "entra": {
+   "updates": [
+    {
+     "id": "entra-entra",
+     "name": "",
+     "kbs": [
+      {
+       "kb": "",
+       "url": "https://portal.azure.com/#view/Microsoft_AAD_Connect_Provisioning/AADConnectMenu.MenuView/~/GetStarted/ProvisioningGetStartedSelectedTabId/Manage",
+       "versions": []
+      }
+     ],
+     "total": 1,
+     "critical": 0,
+     "likely": 0,
+     "flaws": [
+      {
+       "cve": "CVE-2026-20961",
+       "title": "Microsoft Entra Connect Elevation of Privilege",
+       "public": true,
+       "epss": 0.01,
+       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-20961"
+      }
+     ],
+     "issues": [],
+     "issueStatus": "unstated"
+    }
+   ],
+   "noFix": []
+  }
+ }
+}

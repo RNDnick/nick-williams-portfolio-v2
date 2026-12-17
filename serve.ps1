@@ -21,16 +21,21 @@ while ($listener.IsListening) {
   $res = $context.Response
   try {
     $path = $req.Url.LocalPath
-    if ($path -eq "/") { $path = "/index.html" }
     $filePath = Join-Path $root ($path.TrimStart("/"))
-    if (Test-Path $filePath -PathType Leaf) {
+    $isFolder = Test-Path $filePath -PathType Container
+    # Folder addresses open their index.html, as they do on GitHub Pages
+    if ($isFolder -and $path.EndsWith("/")) { $filePath = Join-Path $filePath "index.html" }
+    if ($isFolder -and -not $path.EndsWith("/")) {
+      $res.StatusCode = 301
+      $res.RedirectLocation = $req.Url.AbsolutePath + "/" + $req.Url.Query
+    } elseif (Test-Path $filePath -PathType Leaf) {
       $ext = [System.IO.Path]::GetExtension($filePath)
       $contentType = $mime[$ext]
       if (-not $contentType) { $contentType = "application/octet-stream" }
       $bytes = [System.IO.File]::ReadAllBytes($filePath)
       $res.ContentType = $contentType
       $res.ContentLength64 = $bytes.Length
-      $res.OutputStream.Write($bytes, 0, $bytes.Length)
+      if ($req.HttpMethod -ne "HEAD") { $res.OutputStream.Write($bytes, 0, $bytes.Length) }
     } else {
       $res.StatusCode = 404
       $notFound = [System.Text.Encoding]::UTF8.GetBytes("Not found")

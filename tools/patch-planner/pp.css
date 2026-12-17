@@ -1,0 +1,84 @@
+/* Patch Planner — extends the shared design tokens from ../shared/style.css */
+
+[hidden] { display: none !important; }
+.pp-shell { padding: 40px 24px 96px; max-width: 1240px; --now: #A3261C; --week: #8A5A00; --normal: #2E5A3F; }
+.pp-shell section { padding: 0; }
+.pp-intro { max-width: 70ch; margin: 0 auto 28px; text-align: center; }
+.pp-intro .back-link, .pp-intro .eyebrow { display: block; }
+.pp-intro h1 { font-size: 32px; margin: 10px 0 14px; }
+.pp-intro .lede { font-size: 15.5px; margin: 0 auto; }
+
+.pp-grid { display: grid; grid-template-columns: minmax(300px, 370px) minmax(0, 1fr); gap: 24px; align-items: start; }
+
+/* ---------- tick list ---------- */
+.pp-form fieldset { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); padding: 14px 18px 12px; margin: 0 0 14px; min-width: 0; }
+.pp-form legend { float: left; width: 100%; padding: 0; margin: 0 0 6px; font-family: var(--font-head); font-weight: 700; font-size: 16px; color: var(--text); }
+.pp-form legend + * { clear: both; }
+.pp-hint { font-size: 13px; color: var(--text-muted); margin: 0 0 6px; }
+.pp-check { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; cursor: pointer; color: var(--text); font-size: 15px; line-height: 1.4; }
+.pp-check input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
+.pp-check small { display: block; color: var(--text-muted); font-size: 12.5px; }
+.pp-net { margin-left: 28px; padding: 2px 0 8px; font-size: 13.5px; color: var(--text-secondary); }
+.pp-net input { width: 16px; height: 16px; }
+.pp-form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- results ---------- */
+.pp-status { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.pp-status h2 { font-size: 22px; margin-bottom: 4px; }
+.pp-status p { font-size: 13.5px; color: var(--text-muted); }
+.pp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-message { font-size: 13.5px; min-height: 22px; margin-bottom: 6px; color: var(--text-secondary); }
+.pp-stale { background: #FBEDEA; color: #7D1C14; border: 1px solid #E5B9B3; border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; margin: 0 0 14px; }
+.pp-empty { background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius-lg); padding: 40px 24px; text-align: center; }
+.pp-empty h3 { font-size: 19px; margin-bottom: 8px; }
+.pp-empty p { margin: 0 auto 16px; max-width: 46ch; }
+
+.pp-group { margin: 0 0 26px; }
+.pp-group > h3 { font-size: 19px; color: var(--c); margin: 0 0 2px; }
+.pp-group > p { font-size: 13.5px; color: var(--text-muted); margin: 0 0 10px; }
+.pp-group.now { --c: var(--now); }
+.pp-group.week { --c: var(--week); }
+.pp-group.normal { --c: var(--normal); }
+.pp-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 18px; margin-bottom: 10px; break-inside: avoid; }
+.pp-item h4 { font-size: 17px; margin: 0; }
+.pp-item-head { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; align-items: baseline; }
+.pp-tag { font-size: 12.5px; color: var(--text-muted); }
+.pp-reason { color: var(--text); margin: 6px 0 8px; }
+.pp-kbs { font-size: 14px; margin: 0; }
+.pp-shell .pp-results a, .pp-about a { color: var(--accent-dark); text-decoration: underline; text-underline-offset: 2px; }
+
+.pp-issues { margin: 12px 0 0; padding: 12px 14px; background: var(--band); border-radius: var(--radius-sm); font-size: 14px; }
+.pp-issues > strong { color: var(--text); }
+.pp-issues ul { margin: 6px 0 0; padding-left: 18px; }
+.pp-issues li { margin-bottom: 8px; }
+.pp-issues li:last-child { margin-bottom: 0; }
+.pp-issues b { color: var(--text); font-weight: 500; }
+.pp-level { font-weight: 500; }
+.pp-level.serious { color: var(--now); }
+.pp-level.minor { color: var(--normal); }
+.pp-none { font-size: 13.5px; color: var(--text-muted); margin: 10px 0 0; }
+.pp-item details { margin-top: 10px; font-size: 14px; }
+.pp-item summary { cursor: pointer; color: var(--text-secondary); }
+.pp-item details ul { margin: 8px 0 0; padding-left: 18px; }
+
+.pp-shell .pp-jobs { border: 1px solid var(--now); border-radius: var(--radius-md); background: var(--surface); padding: 16px 18px; margin: 0 0 24px; break-inside: avoid; }
+.pp-jobs h3 { font-size: 17px; margin: 0 0 6px; }
+.pp-jobs ul { margin: 0; padding-left: 18px; color: var(--text); font-size: 15px; }
+
+.pp-about { max-width: 76ch; margin: 48px auto 0; font-size: 15px; }
+.pp-about h2 { font-size: 20px; margin: 26px 0 10px; }
+.pp-about ul { padding-left: 20px; margin: 0; }
+.pp-about li { margin-bottom: 8px; }
+.pp-about strong { color: var(--text); }
+
+@media (max-width: 900px) { .pp-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .pp-shell { padding: 28px 14px 80px; } .pp-intro h1 { font-size: 27px; } .pp-actions .btn { flex: 1; } .pp-actions { width: 100%; } }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  .pp-shell { padding: 0; }
+  .pp-grid { display: block; }
+  .pp-item, .pp-shell .pp-jobs { padding: 10px 12px; }
+  .pp-item details { display: none; }
+}

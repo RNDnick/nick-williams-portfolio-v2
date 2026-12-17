@@ -38,15 +38,24 @@ data/commands.json          Palette entries (tools, sections); posts are added b
 tools/<name>/               One folder per tool (index.html plus its own css/js)
 tools/shared/               Stylesheet and script the tool pages share
 tests/hours-planner/        Browser test page for the hours planner's rules and storage (open tests.html; not deployed)
+tests/patch-planner/        Node tests for Patch Planner's rules and collector (node --test tests/patch-planner/patch-planner.test.js; not deployed)
 tests/downtime/             Browser test page for the downtime calculator's sums and storage (open tests.html; not deployed)
 assets/images/screens/      Tool screenshots on the cards
 assets/images/og.png        Social share image (scripts/og.html is its source)
 posts/*.md                  Blog posts
 scripts/build.js            Builds posts + shared header/footer into dist/
+scripts/patch-planner-collect.js  Collects Patch Planner's data (runs in the deploy workflow, on every push and every 6 hours)
 scripts/templates/          Blog page templates, plus partials/header.html and footer.html
 serve.ps1                   Tiny local web server for previewing
 .github/workflows/          Build + deploy to GitHub Pages
 ```
+
+## Patch Planner's monthly review
+
+`tools/patch-planner/data.json` is collected automatically. `tools/patch-planner/review.json` is
+kept by hand: after each Patch Tuesday, set `month`, rate each known issue `minor` or `serious`
+(the keys are the issue ids in `data.json`), add any jobs that aren't updates, then set
+`"approved": true`. Until then the page ignores it and treats every known issue as serious.
 
 ## Adding a blog post
 

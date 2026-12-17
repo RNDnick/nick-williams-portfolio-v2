@@ -3,6 +3,8 @@ name: Build and deploy
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 */6 * * *' # refresh Patch Planner's data
   workflow_dispatch:
 
 permissions:
@@ -23,6 +25,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      # Keeps the last good data if a source is down, so it never blocks a deploy.
+      - name: Collect Patch Planner data
+        run: node scripts/patch-planner-collect.js
+        continue-on-error: true
+        timeout-minutes: 12
 
       - name: Build site
         run: node scripts/build.js

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patch Planner — Nick Williams</title>
+<meta name="description" content="Tick the Microsoft products you run and see which of this month's updates to install first, why, and what known problems to watch for. Free, no account needed.">
+
+<link rel="canonical" href="https://builtbynick.co.uk/tools/patch-planner/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nick Williams">
+<meta property="og:title" content="Patch Planner">
+<meta property="og:description" content="Which Microsoft updates should you install first? Tick what you run and get a short list with plain-English reasons.">
+<meta property="og:url" content="https://builtbynick.co.uk/tools/patch-planner/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Patch Planner">
+<meta name="twitter:description" content="Which Microsoft updates should you install first? Tick what you run and get a short list with plain-English reasons.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="pp.css">
+<link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+  <script data-goatcounter="https://builtbynick.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<header class="tool-topbar no-print">
+  <div class="wrap tool-topbar-inner">
+    <a href="../../" class="brand">Nick Williams</a>
+    <span class="pill tool-live-pill"><span class="dot"></span>What you tick stays in this browser</span>
+    <a class="btn btn-primary btn-small" href="../../#work">More tools →</a>
+  </div>
+</header>
+
+<main class="wrap pp-shell">
+
+  <div class="pp-intro no-print">
+    <a href="../../#work" class="back-link">← Back to the portfolio</a>
+    <span class="eyebrow">Patch Planner</span>
+    <h1>Which Microsoft updates come first?</h1>
+    <p class="lede">Tick what you run and get this month's updates in a sensible order, with the reason for each and any known problems to watch for. Made for small IT teams. It covers Microsoft products only, so your firewall, VPN and other software still need checking.</p>
+  </div>
+
+  <div class="pp-grid">
+    <form class="pp-form no-print" id="form" autocomplete="off" aria-label="What you run"></form>
+
+    <section class="pp-results" aria-label="Your update plan">
+      <div class="pp-status">
+        <div>
+          <h2 id="month">Loading…</h2>
+          <p id="checked"></p>
+        </div>
+        <div class="pp-actions no-print">
+          <button type="button" class="btn btn-secondary btn-small" id="refresh">Refresh</button>
+          <button type="button" class="btn btn-secondary btn-small" id="copy">Copy</button>
+          <button type="button" class="btn btn-secondary btn-small" id="print">Print</button>
+        </div>
+      </div>
+      <p class="pp-message no-print" id="message" role="status"></p>
+      <p class="pp-stale" id="stale" role="alert" hidden></p>
+      <div id="plan"></div>
+    </section>
+  </div>
+
+  <section class="pp-about no-print">
+    <h2>How it decides</h2>
+    <ul>
+      <li><strong>Now.</strong> The update fixes a flaw attackers are already using. Or you said the product faces the internet, and it fixes a flaw that is likely to be attacked soon and can be reached without signing in.</li>
+      <li><strong>This week.</strong> It fixes a flaw that is likely to be attacked, was public before the update came out, or is rated critical. A flaw under attack also goes here if it only affects a server job you haven't ticked.</li>
+      <li><strong>Normal rollout.</strong> Everything else. Test on a few machines, then do the rest.</li>
+      <li><strong>The worst flaw decides.</strong> One update can fix hundreds of flaws. If one is being used by attackers, the whole update moves up.</li>
+      <li><strong>"Likely"</strong> means Microsoft rates exploitation as more likely, or the EPSS forecast gives it at least a 10% chance in the next 30 days.</li>
+      <li><strong>Known problems never lower the priority.</strong> They are shown so you can prepare. A problem caused by an update is often smaller than the harm from a break-in, but not always, so test first when it is marked serious.</li>
+    </ul>
+    <h2>Where it comes from, and what it can't do</h2>
+    <ul>
+      <li><strong>Sources.</strong> Microsoft's security feed and support pages, the US agency CISA's list of exploited flaws, and EPSS scores from FIRST. They are collected a few times a day. Refresh loads the newest copy.</li>
+      <li><strong>Not a scanner.</strong> It doesn't look at your machines, so it can't tell what is already installed. Always check Microsoft's own page before you act.</li>
+      <li><strong>Not listed.</strong> Other Microsoft products, older versions, Windows hotpatches, and other companies' software.</li>
+      <li><strong>Your choices</strong> are saved in this browser only and are never sent anywhere. Not connected with or endorsed by Microsoft.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="site-footer no-print">
+  <div class="wrap">
+    <p class="copyright">© <span id="year">2026</span> Nick Williams. Built with Claude Code. Guidance only: check Microsoft's advice.</p>
+    <ul class="footer-links">
+      <li><a href="https://www.linkedin.com/in/nick-williams-2835b914">LinkedIn</a></li>
+      <li><a href="https://github.com/RNDnick">GitHub</a></li>
+      <li><a href="mailto:nick@builtbynick.co.uk">Email</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../shared/main.js"></script>
+<script src="pp-engine.js"></script>
+<script src="pp.js"></script>
+</body>
+</html>

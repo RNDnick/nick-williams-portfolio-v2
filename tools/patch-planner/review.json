@@ -1,0 +1,15 @@
+{
+  "month": "2026-12",
+  "approved": true,
+  "issues": {
+    "bluetooth-hands-free-calling-might-fail-after-installing-windows-updates": { "level": "minor", "note": "Only affects making calls through the PC over Bluetooth. Headphones and speakers still work." },
+    "files-synced-through-autodesk-desktop-connector-might-become-unreadable": { "level": "serious", "note": "Only matters if you use Autodesk Desktop Connector. If you do, test on one machine before the rest." },
+    "some-devices-might-fail-to-install-this-update-with-error-0x800f081f": { "level": "minor", "note": "The update fails to install, so the machine stays unprotected. Check afterwards that it went on." },
+    "high-cpu-usage-and-slow-sign-in-on-some-devices-with-november-2026-update": { "level": "serious", "note": "Reported on virtual desktops. If you use those, test on one first." },
+    "windows-server-update-services-wsus-does-not-display-error-details": { "level": "minor", "note": "Microsoft removed this on purpose to close an older security hole. WSUS still works." }
+  },
+  "jobs": [
+    { "text": "Exchange Server: attackers are using a flaw in Outlook on the web (CVE-2026-145693). Install the December update, then check that Microsoft's emergency mitigation is also in place, because a permanent fix is not out yet.", "products": ["exchange"], "cve": "CVE-2026-145693", "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145693" },
+    { "text": "Entra Connect: after updating, watch for InvalidHardMatch sync errors. The update blocks a risky way of linking accounts, so some links may need fixing by hand.", "products": ["entra"], "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-20961" }
+  ]
+}
