@@ -197,7 +197,7 @@ function summarise(doc, kev, epss) {
       total: flaws.length,
       critical: flaws.filter((f) => f.critical).length,
       likely: flaws.filter((f) => E.isLikely(f) && !f.role).length,
-      flaws: flaws.filter((f) => E.isActive(f) || f.public || (E.isLikely(f) && f.remote)).map(slim),
+      flaws: flaws.filter((f) => E.isActive(f) || f.public || (E.isLikely(f) && (f.remote || f.role))).map(slim),
       issues: [],
       issueStatus: 'unknown',
     });

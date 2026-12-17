@@ -291,3 +291,37 @@ test('signs come only from an approved review for the same month', () => {
   assert.deepEqual(checks(d, {}, rev({ approved: false }))[0].signs, []);
   assert.deepEqual(checks(d, {}, rev({ month: '2026-11' }))[0].signs, []);
 });
+
+// ---------- server job boxes ----------
+const jobs = (d, have, roles) => Object.fromEntries(E.roleEffects(d, { have, roles: roles || {} }, null).map((r) => [r.id, r]));
+const iisMonth = () => attacked(flaw({ exploited: true, role: 'iis' }));
+
+test('a job box matters only if ticking it would change this plan', () => {
+  const r = jobs(iisMonth(), { ws2022: true });
+  assert.deepEqual([r.iis.matters, r.wsus.matters, r.rdgw.matters, r.dns.matters], [true, true, true, false]);
+  // already Now for another reason, so the job cannot move it
+  const busy = jobs(attacked(flaw({ exploited: true, role: 'iis' }), flaw({ cve: 'CVE-2', kev: true })), { ws2022: true });
+  assert.equal(busy.iis.matters, false);
+});
+test('a box that only adds an attack check still matters', () => {
+  const r = jobs(attacked(flaw({ cve: 'CVE-2', kev: true }), hit({ triage: true, role: 'dns' })), { ws2022: true });
+  assert.equal(r.dns.matters, true);
+});
+test('IIS says what it is counted for', () => {
+  assert.deepEqual(jobs(iisMonth(), { ws2022: true, exchange: true }).iis.because, ['Exchange Server']);
+  assert.deepEqual(jobs(iisMonth(), { ws2022: true }, { wsus: true }).iis.because, ['WSUS update server']);
+  assert.deepEqual(jobs(iisMonth(), { ws2022: true }).iis.because, []);
+  assert.equal(jobs(iisMonth(), { ws2022: true, exchange: true }).iis.matters, false);
+});
+test('the difference between two plans lists moves and attack checks', () => {
+  const d = attacked(hit({ triage: true, role: 'iis' })), p = (roles) => E.plan(d, { have: { ws2022: true }, roles }, null);
+  assert.deepEqual(E.planDiff(p({}), p({ iis: true })), { moved: { now: 1 }, checks: 1 });
+  assert.deepEqual(E.planDiff(p({ iis: true }), p({})), { moved: { week: 1 }, checks: -1 });
+  assert.deepEqual(E.planDiff(p({}), p({ dns: true })), { moved: {}, checks: 0 });
+});
+test('a likely vulnerability tied to a server job is kept even if it needs local access', () => {
+  const doc = { ProductTree: { FullProductName: [{ ProductID: '1', Value: 'Windows Server 2022' }] }, Vulnerability: [{ CVE: 'CVE-0', Title: { Value: 'Windows DNS Server Elevation' }, Threats: [{ Type: 1, Description: { Value: 'Exploitation More Likely' } }], Notes: [], ProductStatuses: [], Remediations: [fixFor('5000001')] }] };
+  const u = C.summarise(doc, new Set(), new Map()).ws2022.updates[0];
+  assert.equal(E.assess(u, { roles: { dns: true } }).group, 'week');
+  assert.equal(E.assess(u, { roles: {} }).group, 'normal');
+});

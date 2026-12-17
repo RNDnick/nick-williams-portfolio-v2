@@ -20,6 +20,9 @@
 .pp-check small { display: block; color: var(--text-muted); font-size: 12.5px; }
 .pp-net { margin-left: 28px; padding: 2px 0 8px; font-size: 13.5px; color: var(--text-secondary); }
 .pp-net input { width: 16px; height: 16px; }
+.pp-rolehead { font-size: 13px; font-weight: 500; color: var(--text); margin: 10px 0 2px; }
+.pp-rolenote { font-size: 13.5px; font-weight: 500; color: var(--text); margin: 10px 0 4px; padding: 8px 10px; background: var(--band); border-radius: var(--radius-sm); }
+.pp-locked { cursor: default; }
 .pp-form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---------- results ---------- */

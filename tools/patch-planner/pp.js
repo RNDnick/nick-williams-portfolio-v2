@@ -102,7 +102,7 @@
     var l = el('label', 'pp-check' + (cls ? ' ' + cls : '')), i = el('input'), s = el('span', '', label);
     i.type = 'checkbox'; i.checked = !!on;
     if (note) s.appendChild(el('small', '', note));
-    i.addEventListener('change', function () { change(i.checked); save(); drawPlan(); });
+    i.addEventListener('change', function () { change(i.checked); save(); drawRoles(); drawPlan(); });
     l.appendChild(i); l.appendChild(s);
     return l;
   }
@@ -118,6 +118,7 @@
         var net = p.net ? check('Can be reached from the internet', '', choices.net[p.id], function (on) { set(choices.net, p.id, on); }, 'pp-net') : null;
         fs.appendChild(check(p.name, p.note, choices.have[p.id], function (on) {
           set(choices.have, p.id, on);
+          roleNote = ''; say('');
           if (net) net.hidden = !on;
           roles.hidden = !anyServer();
         }));
@@ -130,20 +131,50 @@
     clear.type = 'button';
     clear.addEventListener('click', function () { 
       if (Object.keys(choices.done).length && !window.confirm('This also clears the updates you marked as done. Clear everything?')) return;
-      choices = { have: {}, net: {}, roles: {}, done: {} }; save(); redraw();
+      choices = { have: {}, net: {}, roles: {}, done: {} }; roleNote = ''; save(); redraw();
     });
     act.appendChild(clear);
     form.appendChild(act);
   }
   function anyServer() { return E.PRODUCTS.some(function (p) { return p.server && choices.have[p.id]; }); }
-  var roles = el('fieldset');
+  var roles = el('fieldset'), roleNote = '';
+  function count(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function describeChange(d) {
+    var parts = E.GROUPS.filter(function (g) { return d.moved[g]; }).map(function (g) { return count(d.moved[g], 'update', 'updates') + ' moved to ' + GROUP_TEXT[g][0]; });
+    if (d.checks) parts.push(count(Math.abs(d.checks), 'attack check', 'attack checks') + (d.checks > 0 ? ' added' : ' removed'));
+    return parts.length ? parts.join(', ') + '.' : 'No change to your plan this month.';
+  }
+  function tickRole(r, on) {
+    var before = data && current();
+    set(choices.roles, r.id, on);
+    if (!before) return;
+    roleNote = r.name + (on ? ' ticked: ' : ' unticked: ') + describeChange(E.planDiff(before, current()));
+    say(roleNote);
+  }
+  function roleBox(r) {
+    var locked = r.because.length > 0;
+    var l = check(r.name, locked ? 'Counted because you ticked ' + r.because.join(' and ') : '', locked || choices.roles[r.id], function (on) { tickRole(r, on); });
+    var i = l.querySelector('input');
+    i.id = 'role-' + r.id; i.disabled = locked;
+    if (locked) l.className += ' pp-locked';
+    return l;
+  }
   function drawRoles() {
+    var focused = document.activeElement && roles.contains(document.activeElement) ? document.activeElement.id : '';
     roles.textContent = '';
     roles.appendChild(el('legend', '', 'What do your servers do?'));
-    roles.appendChild(el('p', 'pp-hint', 'Some vulnerabilities only matter on servers doing a certain job. If you are unsure, tick it. Exchange, SharePoint, WSUS and Remote Desktop Gateway all use IIS, so it is counted for you.'));
-    E.ROLES.forEach(function (r) {
-      roles.appendChild(check(r.name, '', choices.roles[r.id], function (on) { set(choices.roles, r.id, on); }));
-    });
+    roles.appendChild(el('p', 'pp-hint', 'Some vulnerabilities only matter on servers doing a certain job. If you are unsure, tick it.'));
+    var all = data ? E.roleEffects(data, choices, review) : E.ROLES.map(function (r) { return { id: r.id, name: r.name, because: [], matters: true }; });
+    function list(title, items) {
+      if (!items.length) return;
+      if (title && data) roles.appendChild(el('p', 'pp-rolehead', title));
+      items.forEach(function (r) { roles.appendChild(roleBox(r)); });
+    }
+    list('', all.filter(function (r) { return r.because.length; }));
+    list('Matters this month', all.filter(function (r) { return !r.because.length && r.matters; }));
+    list('No effect this month, but worth ticking for later', all.filter(function (r) { return !r.because.length && !r.matters; }));
+    if (roleNote) roles.appendChild(el('p', 'pp-rolenote', roleNote));
+    if (focused && $(focused)) $(focused).focus({ preventScroll: true });
     roles.hidden = !anyServer();
   }
 
@@ -393,7 +424,8 @@
       if (!got[0] || got[0].version !== 1 || !got[0].products) throw new Error('bad data');
       var before = data && data.generated;
       data = got[0]; review = got[1];
-      drawStatus(); drawPlan();
+      roleNote = '';
+      drawStatus(); drawRoles(); drawPlan();
       if (byHand) say(before === data.generated ? 'You already have the newest copy.' : 'Updated to the newest copy.');
     }).catch(function () {
       if (data) { say('Couldn’t get newer data, so this is the copy you already had.'); return; }

@@ -120,8 +120,32 @@
   function effectiveRoles(choices) {
     var r = {}, have = choices.have || {}, ticked = choices.roles || {};
     Object.keys(ticked).forEach(function (k) { if (ticked[k]) r[k] = true; });
-    if (have.exchange || have.sharepoint || r.wsus || r.rdgw) r.iis = true;
+    if (iisBecause(have, r).length) r.iis = true;
     return r;
+  }
+  function iisBecause(have, roles) {
+    return PRODUCTS.filter(function (p) { return (p.id === 'exchange' || p.id === 'sharepoint') && have[p.id]; })
+      .concat(ROLES.filter(function (r) { return (r.id === 'wsus' || r.id === 'rdgw') && roles[r.id]; }))
+      .map(function (x) { return x.name; });
+  }
+
+  // What changed between two plans: updates that moved, by where they went, and attack checks gained or lost.
+  function planDiff(before, after) {
+    var was = {}, moved = {};
+    GROUPS.forEach(function (g) { before[g].forEach(function (i) { was[i.update.id] = g; }); });
+    GROUPS.forEach(function (g) { after[g].forEach(function (i) { if (was[i.update.id] && was[i.update.id] !== g) moved[g] = (moved[g] || 0) + 1; }); });
+    return { moved: moved, checks: after.checks.length - before.checks.length };
+  }
+
+  // For each server job: would ticking it alone change this person's plan, and is it already counted?
+  function roleEffects(data, choices, review) {
+    function only(roles) { return plan(data, { have: choices.have, net: choices.net, roles: roles }, review); }
+    var none = only({});
+    return ROLES.map(function (r) {
+      var one = {}; one[r.id] = true;
+      var d = planDiff(none, only(one));
+      return { id: r.id, name: r.name, matters: !!(Object.keys(d.moved).length || d.checks), because: r.id === 'iis' ? iisBecause(choices.have || {}, choices.roles || {}) : [] };
+    });
   }
 
   // choices = { have: { win11: true }, net: { ws2022: true }, roles: { iis: true }, done: { [updateKey]: true } }
@@ -189,5 +213,5 @@
     return Object.keys(data.sources).filter(function (k) { return hoursSince(data.sources[k].checked, now) > STALE_HOURS; });
   }
 
-  return { PRODUCTS: PRODUCTS, ROLES: ROLES, GROUPS: GROUPS, EPSS_LIKELY: EPSS_LIKELY, STALE_HOURS: STALE_HOURS, isActive: isActive, isLikely: isLikely, classify: classify, assess: assess, reason: reason, restartOf: restartOf, updateKey: updateKey, plan: plan, effectiveRoles: effectiveRoles, hoursSince: hoursSince, staleSources: staleSources };
+  return { PRODUCTS: PRODUCTS, ROLES: ROLES, GROUPS: GROUPS, EPSS_LIKELY: EPSS_LIKELY, STALE_HOURS: STALE_HOURS, isActive: isActive, isLikely: isLikely, classify: classify, assess: assess, reason: reason, restartOf: restartOf, updateKey: updateKey, plan: plan, planDiff: planDiff, roleEffects: roleEffects, effectiveRoles: effectiveRoles, hoursSince: hoursSince, staleSources: staleSources };
 });
