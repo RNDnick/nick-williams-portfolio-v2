@@ -183,3 +183,66 @@ test('Microsoft 365 Apps links to the Office updates page, and a changed link ne
   const key = (url) => E.updateKey({ id: 'office', kbs: [{ kb: '', url }] }, '2026-12');
   assert.equal(key('https://a'), key('https://b'));
 });
+
+// ---------- out-of-band updates ----------
+const nav = (...lines) => lines.map((l) => `<li><a href="x">${l}</a></li>`).join('');
+const PAGE = nav(
+  'December 11, 2026&#x2014;KB5143901 (OS Build 28000.3784) Out-of-band',
+  'December 11, 2026—KB5143899 (OS Builds 26300.10253, 26200.10253 and 26100.10253) Out-of-band',
+  'December 10, 2026—KB5143579 (OS Builds 26300.10251, 26200.10251 and 26100.10251) Out-of-band',
+  'December 8, 2026—KB5135566 (OS Builds 26300.10248, 26200.10248 and 26100.10248)',
+  'November 19, 2026—KB5132057 (OS Builds 26300.10075 and 26200.10075) Preview');
+
+test('a newer out-of-band update for the same Windows version is found', () => {
+  const h = C.parseHistory(PAGE, '5143579');
+  assert.deepEqual([h.date, h.oob], ['2026-12-10', true]);
+  assert.deepEqual(h.newer.map((n) => [n.kb, n.date, n.partial]), [['5143899', '2026-12-11', false]]);
+});
+test('the Patch Tuesday update is not called out-of-band, and previews are never suggested', () => {
+  const h = C.parseHistory(PAGE, '5135566');
+  assert.deepEqual([h.date, h.oob, h.newer[0].kb], ['2026-12-08', false, '5143899']);
+  const p = C.parseHistory(nav('December 8, 2026—KB5000001 (OS Build 1.5)', 'December 18, 2026—KB5000002 (OS Build 1.9) Preview'), '5000001');
+  assert.deepEqual(p.newer, []);
+});
+test('an out-of-band update covering only some versions is marked partial', () => {
+  const h = C.parseHistory(nav('December 8, 2026—KB5000001 (OS Builds 1.5 and 2.5)', 'December 12, 2026—KB5000002 (OS Build 2.7) Out-of-band'), '5000001');
+  assert.equal(h.newer[0].partial, true);
+});
+test('a page without an update history gives no date and no newer update', () => {
+  assert.deepEqual(C.parseHistory('<p>SQL Server</p>', '5136063'), { date: '', oob: false, newer: [], replaces: [] });
+});
+test('only updates Microsoft calls non-security count as bug fixes', () => {
+  const bug = C.parseRelease('<p>This is a non-security out-of-band (OOB) update for Windows 11.</p><li><strong>[Bluetooth calling (known issue)]</strong> Fixed: text</li><li><strong>[Bluetooth calling (known issue)]</strong> Fixed: text</li><p>[Group Policy name listed below]. For</p>');
+  assert.deepEqual(bug, { security: false, fixes: ['Bluetooth calling'] });
+  const sec = C.parseRelease('<p>It includes additional non-security improvements.</p><p>This security update contains fixes</p><li><strong>[IIS]</strong> Security: text</li>');
+  assert.deepEqual(sec, { security: true, fixes: ['IIS'] });
+});
+test('a bug-fix update leaves done alone; a security one brings the update back', () => {
+  const withNewer = (security) => { const d = withKb('100'); d.products.ws2022.updates[0].kbs[0].newer = { kb: '200', security }; return d; };
+  const key = E.plan(withKb('100'), mine({}), null).now[0].key;
+  assert.equal(E.plan(withNewer(false), mine({ [key]: true }), null).done.length, 1);
+  assert.equal(E.plan(withNewer(null), mine({ [key]: true }), null).done.length, 1);
+  const back = E.plan(withNewer(true), mine({ [key]: true }), null);
+  assert.deepEqual([back.done.length, back.now[0].replaced], [0, true]);
+  // once the security feed catches up and lists 200 itself, a tick on it still counts
+  assert.equal(E.plan(withKb('200'), mine({ [back.now[0].key]: true }), null).done.length, 1);
+});
+test('early lists for this month and later ones are used, older ones are not', () => {
+  const list = ['2026-Nov', 'Nov-2026', '2026-Dec', 'Dec-2026', 'Jan-2027', '2027-Jan', 'Odd'].map((ID) => ({ ID }));
+  assert.deepEqual(C.earlyIds(list, C.pickMonth(list, Date.parse('2026-12-20T00:00:00Z'))), ['Dec-2026', 'Jan-2027', '2027-Jan']);
+});
+test('an early list adds new vulnerabilities and updates without repeating known ones', () => {
+  const doc = (vulns) => ({ ProductTree: { FullProductName: [{ ProductID: '1', Value: 'Windows Server 2022' }] }, Vulnerability: vulns });
+  const v = (CVE, ...r) => ({ CVE, Title: { Value: CVE }, Threats: [{ Type: 1, Description: { Value: 'Exploited:Yes' } }], Notes: [], ProductStatuses: [{ ProductID: ['1'] }], Remediations: r });
+  const main = doc([v('CVE-A', fixFor('5000001', 'Yes', { FixedBuild: '10.0.1.5' }))]);
+  const early = doc([v('CVE-A'), v('CVE-B', fixFor('5000002', 'Yes', { FixedBuild: '10.0.1.9' }))]);
+  const p = C.summarise(C.mergeDocs(main, [early]), new Set(), new Map()).ws2022;
+  assert.deepEqual([p.updates[0].kbs[0].kb, p.updates[0].total, p.noFix.length], ['5000002', 2, 0]);
+});
+test('updates replaced since Patch Tuesday are listed, but not earlier months or previews', () => {
+  const r = (kb, since) => C.parseHistory(PAGE, kb, since).replaces;
+  assert.deepEqual(r('5143579', '2026-12-08'), [{ kb: '5135566', date: '2026-12-08' }]);
+  assert.deepEqual(r('5135566', '2026-12-08'), []);
+  assert.deepEqual(r('5143579', '2026-11-10').map((x) => x.kb), ['5135566']); // the November preview is left out
+  assert.deepEqual(C.parseHistory('<p>Exchange</p>', '5133456', '2026-12-08').replaces, []);
+});

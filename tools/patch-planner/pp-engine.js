@@ -104,8 +104,9 @@
   }
 
   // "Done" belongs to these exact KBs in this month, so a newer update is never counted as done.
+  // A newer out-of-band update only counts if it fixes security problems, not if it only fixes bugs.
   function updateKey(update, month) {
-    return month + '|' + update.id + '|' + (update.kbs || []).map(function (k) { return k.kb || (k.builds || []).join('+'); }).sort().join(',');
+    return month + '|' + update.id + '|' + (update.kbs || []).map(function (k) { return (k.newer && k.newer.security ? k.newer.kb : k.kb) || (k.builds || []).join('+'); }).sort().join(',');
   }
 
   // Issues count as serious until somebody has reviewed them.

@@ -1,20 +1,20 @@
 {
  "version": 1,
- "generated": "2026-12-17T00:23:53.625Z",
+ "generated": "2026-12-17T01:25:40.477Z",
  "month": "2026-12",
  "released": "2026-12-08",
  "sources": {
   "msrc": {
-   "checked": "2026-12-17T00:23:53.625Z"
+   "checked": "2026-12-17T01:25:40.477Z"
   },
   "kev": {
-   "checked": "2026-12-17T00:23:53.625Z"
+   "checked": "2026-12-17T01:25:40.477Z"
   },
   "epss": {
-   "checked": "2026-12-17T00:23:53.625Z"
+   "checked": "2026-12-17T01:25:40.477Z"
   },
   "issues": {
-   "checked": "2026-12-17T00:23:53.625Z"
+   "checked": "2026-12-17T01:25:40.477Z"
   }
  },
  "products": {
@@ -64,8 +64,44 @@
           "fixed": "",
           "workaround": true
          }
+        ],
+        "date": "2026-12-10",
+        "oob": true,
+        "replaces": [
+         {
+          "kb": "5135566",
+          "date": "2026-12-08"
+         }
+        ],
+        "newer": {
+         "kb": "5143899",
+         "date": "2026-12-11",
+         "partial": false,
+         "url": "https://support.microsoft.com/help/5143899",
+         "security": false,
+         "fixes": [
+          "Bluetooth calling"
+         ]
+        }
+       },
+       "date": "2026-12-10",
+       "oob": true,
+       "newer": {
+        "kb": "5143899",
+        "date": "2026-12-11",
+        "partial": false,
+        "url": "https://support.microsoft.com/help/5143899",
+        "security": false,
+        "fixes": [
+         "Bluetooth calling"
         ]
-       }
+       },
+       "replaces": [
+        {
+         "kb": "5135566",
+         "date": "2026-12-08"
+        }
+       ]
       },
       {
        "kb": "5143578",
@@ -90,9 +126,52 @@
           "text": "After installing the November 2026 Windows security update KB5132059 and later updates, some Windows 11 devices might experience elevated CPU usage, delays with startup or sign-in, and applications or input that might stop responding. This issue has been reported in virtual desktop infrastructure (VDI) environments.",
           "fixed": "",
           "workaround": true
+         },
+         {
+          "id": "files-synced-through-autodesk-desktop-connector-might-become-unreadable",
+          "title": "Files synced through Autodesk Desktop Connector might become unreadable",
+          "text": "After installing this update, some devices using Autodesk Desktop Connector might experience issues when synchronizing updated files from the cloud.",
+          "fixed": "",
+          "workaround": true
          }
+        ],
+        "date": "2026-12-10",
+        "oob": true,
+        "replaces": [
+         {
+          "kb": "5135564",
+          "date": "2026-12-08"
+         }
+        ],
+        "newer": {
+         "kb": "5143901",
+         "date": "2026-12-11",
+         "partial": false,
+         "url": "https://support.microsoft.com/help/5143901",
+         "security": false,
+         "fixes": [
+          "Bluetooth calling"
+         ]
+        }
+       },
+       "date": "2026-12-10",
+       "oob": true,
+       "newer": {
+        "kb": "5143901",
+        "date": "2026-12-11",
+        "partial": false,
+        "url": "https://support.microsoft.com/help/5143901",
+        "security": false,
+        "fixes": [
+         "Bluetooth calling"
         ]
-       }
+       },
+       "replaces": [
+        {
+         "kb": "5135564",
+         "date": "2026-12-08"
+        }
+       ]
       }
      ],
      "total": 754,
@@ -130,7 +209,8 @@
       },
       {
        "cve": "CVE-2026-145705",
-       "title": "HTTP.sys Information Disclosure",
+       "title": "Windows HTTP.sys Information Disclosure",
+       "kev": true,
        "epss": 0.769,
        "remote": true,
        "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
@@ -181,8 +261,12 @@
        "restart": "maybe",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       },
       {
        "kb": "5137299",
@@ -193,8 +277,12 @@
        "restart": "maybe",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       },
       {
        "kb": "5137297",
@@ -205,8 +293,12 @@
        "restart": "maybe",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       }
      ],
      "total": 1,
@@ -245,8 +337,24 @@
        "restart": "yes",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "2026-12-10",
+        "oob": true,
+        "replaces": [
+         {
+          "kb": "5134642",
+          "date": "2026-12-08"
+         }
+        ]
+       },
+       "date": "2026-12-10",
+       "oob": true,
+       "replaces": [
+        {
+         "kb": "5134642",
+         "date": "2026-12-08"
+        }
+       ]
       }
      ],
      "total": 669,
@@ -277,7 +385,8 @@
       },
       {
        "cve": "CVE-2026-145705",
-       "title": "HTTP.sys Information Disclosure",
+       "title": "Windows HTTP.sys Information Disclosure",
+       "kev": true,
        "epss": 0.769,
        "remote": true,
        "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
@@ -299,8 +408,12 @@
        "restart": "maybe",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       },
       {
        "kb": "5137285",
@@ -311,8 +424,12 @@
        "restart": "maybe",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       }
      ],
      "total": 1,
@@ -359,8 +476,24 @@
           "fixed": "",
           "workaround": false
          }
+        ],
+        "date": "2026-12-10",
+        "oob": true,
+        "replaces": [
+         {
+          "kb": "5134635",
+          "date": "2026-12-08"
+         }
         ]
-       }
+       },
+       "date": "2026-12-10",
+       "oob": true,
+       "replaces": [
+        {
+         "kb": "5134635",
+         "date": "2026-12-08"
+        }
+       ]
       }
      ],
      "total": 774,
@@ -398,7 +531,8 @@
       },
       {
        "cve": "CVE-2026-145705",
-       "title": "HTTP.sys Information Disclosure",
+       "title": "Windows HTTP.sys Information Disclosure",
+       "kev": true,
        "epss": 0.769,
        "remote": true,
        "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
@@ -428,8 +562,12 @@
        "restart": "maybe",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       }
      ],
      "total": 1,
@@ -476,8 +614,24 @@
           "fixed": "",
           "workaround": false
          }
+        ],
+        "date": "2026-12-10",
+        "oob": true,
+        "replaces": [
+         {
+          "kb": "5133464",
+          "date": "2026-12-08"
+         }
         ]
-       }
+       },
+       "date": "2026-12-10",
+       "oob": true,
+       "replaces": [
+        {
+         "kb": "5133464",
+         "date": "2026-12-08"
+        }
+       ]
       }
      ],
      "total": 715,
@@ -508,7 +662,8 @@
       },
       {
        "cve": "CVE-2026-145705",
-       "title": "HTTP.sys Information Disclosure",
+       "title": "Windows HTTP.sys Information Disclosure",
+       "kev": true,
        "epss": 0.769,
        "remote": true,
        "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
@@ -538,8 +693,12 @@
        "restart": "maybe",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       },
       {
        "kb": "5137284",
@@ -550,8 +709,12 @@
        "restart": "maybe",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       }
      ],
      "total": 1,
@@ -590,8 +753,24 @@
        "restart": "yes",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "2026-12-10",
+        "oob": true,
+        "replaces": [
+         {
+          "kb": "5134640",
+          "date": "2026-12-08"
+         }
+        ]
+       },
+       "date": "2026-12-10",
+       "oob": true,
+       "replaces": [
+        {
+         "kb": "5134640",
+         "date": "2026-12-08"
+        }
+       ]
       }
      ],
      "total": 678,
@@ -622,7 +801,8 @@
       },
       {
        "cve": "CVE-2026-145705",
-       "title": "HTTP.sys Information Disclosure",
+       "title": "Windows HTTP.sys Information Disclosure",
+       "kev": true,
        "epss": 0.769,
        "remote": true,
        "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"
@@ -644,8 +824,12 @@
        "restart": "maybe",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       },
       {
        "kb": "5137289",
@@ -656,8 +840,12 @@
        "restart": "maybe",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       }
      ],
      "total": 1,
@@ -696,8 +884,24 @@
        "restart": "yes",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "2026-12-10",
+        "oob": true,
+        "replaces": [
+         {
+          "kb": "5134786",
+          "date": "2026-12-08"
+         }
+        ]
+       },
+       "date": "2026-12-10",
+       "oob": true,
+       "replaces": [
+        {
+         "kb": "5134786",
+         "date": "2026-12-08"
+        }
+       ]
       }
      ],
      "total": 607,
@@ -743,8 +947,24 @@
        "restart": "yes",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "2026-12-10",
+        "oob": true,
+        "replaces": [
+         {
+          "kb": "5134786",
+          "date": "2026-12-08"
+         }
+        ]
+       },
+       "date": "2026-12-10",
+       "oob": true,
+       "replaces": [
+        {
+         "kb": "5134786",
+         "date": "2026-12-08"
+        }
+       ]
       },
       {
        "kb": "5137295",
@@ -755,8 +975,12 @@
        "restart": "maybe",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       }
      ],
      "total": 1,
@@ -797,8 +1021,12 @@
        "restart": "yes",
        "read": {
         "status": "unstated",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       },
       {
        "kb": "5133455",
@@ -809,8 +1037,12 @@
        "restart": "yes",
        "read": {
         "status": "unstated",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       }
      ],
      "total": 13,
@@ -859,8 +1091,12 @@
        "restart": "",
        "read": {
         "status": "unstated",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       }
      ],
      "total": 46,
@@ -907,8 +1143,12 @@
        "restart": "yes",
        "read": {
         "status": "unstated",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       },
       {
        "kb": "5136062",
@@ -919,8 +1159,12 @@
        "restart": "yes",
        "read": {
         "status": "unstated",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       },
       {
        "kb": "5133578",
@@ -931,8 +1175,12 @@
        "restart": "yes",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       },
       {
        "kb": "5136060",
@@ -943,8 +1191,12 @@
        "restart": "yes",
        "read": {
         "status": "unstated",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       },
       {
        "kb": "5133577",
@@ -955,8 +1207,12 @@
        "restart": "yes",
        "read": {
         "status": "none",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       },
       {
        "kb": "5136061",
@@ -967,8 +1223,12 @@
        "restart": "yes",
        "read": {
         "status": "unstated",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       },
       {
        "kb": "5136058",
@@ -979,8 +1239,12 @@
        "restart": "yes",
        "read": {
         "status": "unstated",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       },
       {
        "kb": "5136059",
@@ -991,8 +1255,12 @@
        "restart": "yes",
        "read": {
         "status": "unstated",
-        "issues": []
-       }
+        "issues": [],
+        "date": "",
+        "oob": false
+       },
+       "date": "",
+       "oob": false
       }
      ],
      "total": 107,

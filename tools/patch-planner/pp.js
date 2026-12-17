@@ -19,6 +19,35 @@
     no: 'Microsoft says no restart is needed.',
     unstated: 'Microsoft’s list doesn’t say if a restart is needed. Check the update page.'
   };
+  // One sentence per newer out-of-band update. `done` changes the advice, not the facts.
+  function newerText(n, done) {
+    var fixes = n.fixes && n.fixes.length ? ' It fixes: ' + n.fixes.join(', ') + '.' : '';
+    var some = n.partial ? ' It only covers some of the versions listed.' : '';
+    if (n.security) return ' is a newer out-of-band security update, released ' + dayName(n.date) + '.' + fixes + some + ' It replaces KB' + n.old + '. If you installed that one, you still need this one.';
+    return ' is a newer out-of-band update, released ' + dayName(n.date) + '.' + fixes + some + ' Microsoft says it isn’t a security update, but it includes the earlier security fixes. ' +
+      (done ? '' : 'If you haven’t updated yet, install it instead of KB' + n.old + '. ') +
+      'If you already have KB' + n.old + ', you only need this one if you have a problem it fixes.';
+  }
+  function newerOnes(u) {
+    return u.kbs.filter(function (k) { return k.newer; }).map(function (k) { return Object.assign({ old: k.kb }, k.newer); });
+  }
+  function drawNewer(box, u, done) {
+    newerOnes(u).forEach(function (n) {
+      var p = el('p', 'pp-newer');
+      p.appendChild(link('KB' + n.kb, n.url));
+      p.appendChild(document.createTextNode(newerText(n, done)));
+      box.appendChild(p);
+    });
+  }
+  // The case people miss: they installed on Patch Tuesday, and it has been replaced since.
+  function replacesLines(u) {
+    return u.kbs.filter(function (k) { return k.replaces && k.replaces.length; }).map(function (k) {
+      var many = k.replaces.length > 1;
+      return 'KB' + k.kb + ' replaces ' + k.replaces.map(function (r) { return 'KB' + r.kb + ' (' + dayName(r.date) + ')'; }).join(' and ') + '. If you installed ' + (many ? 'one of those' : 'that one') + ', you still need KB' + k.kb + '.';
+    });
+  }
+  function oobText(k) { return k.oob ? 'Out-of-band, ' + dayName(k.date) : ''; }
+
   var REPLACED_TEXT = 'You marked this as done, but Microsoft’s list has changed since. Check you have the version below.';
   var DONE_TEXT = 'Done on every machine, restarts included';
 
@@ -155,6 +184,7 @@
       if (n) kb.appendChild(document.createTextNode(', '));
       kb.appendChild(link(updateName(k, item), k.url));
       if (k.kb && k.versions.length) kb.appendChild(document.createTextNode(' (' + k.versions.join(', ') + ')'));
+      if (k.oob) { kb.appendChild(document.createTextNode(' ')); kb.appendChild(el('span', 'pp-oob', oobText(k))); }
     });
     return kb;
   }
@@ -162,6 +192,7 @@
     var box = el('article', 'pp-item');
     box.appendChild(el('h4', '', title(item)));
     box.appendChild(installLine(item, 'Installed'));
+    drawNewer(box, item.update, true);
     box.appendChild(doneTick(item, true));
     return box;
   }
@@ -174,6 +205,8 @@
     if (item.replaced) box.appendChild(el('p', 'pp-replaced', REPLACED_TEXT));
     box.appendChild(el('p', 'pp-reason', item.reason));
     box.appendChild(installLine(item, 'Install'));
+    replacesLines(u).forEach(function (t) { box.appendChild(el('p', 'pp-replaces', t)); });
+    drawNewer(box, u, false);
     box.appendChild(el('p', 'pp-restart', RESTART_TEXT[item.restart]));
 
     if (item.issues.length) {
@@ -277,7 +310,9 @@
   }
 
   function textLine(i) {
-    return '- ' + title(i) + ': ' + i.update.kbs.map(function (k) { return updateName(k, i) + (k.kb && k.versions.length ? ' (' + k.versions.join(', ') + ')' : ''); }).join(', ');
+    return '- ' + title(i) + ': ' + i.update.kbs.map(function (k) { return updateName(k, i) + (k.kb && k.versions.length ? ' (' + k.versions.join(', ') + ')' : '') + (k.oob ? ' [' + oobText(k) + ']' : ''); }).join(', ') +
+      (choices.done[i.key] ? [] : replacesLines(i.update)).map(function (t) { return '\n  ' + t; }).join('') +
+      newerOnes(i.update).map(function (n) { return '\n  KB' + n.kb + newerText(n, !!choices.done[i.key]); }).join('');
   }
   function asText() {
     var p = current(), L = ['Patch plan: ' + monthName(data.month) + ' Microsoft updates', $('checked').textContent, ''];

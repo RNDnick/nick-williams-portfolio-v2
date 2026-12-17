@@ -3,7 +3,7 @@
  * Collects the data behind tools/patch-planner/ and writes data.json.
  *
  * Sources (all free, no keys): Microsoft's security feed (MSRC CVRF), CISA's KEV list,
- * FIRST's EPSS scores, and the "Known issues" section of each update's support page.
+ * FIRST's EPSS scores, and each update's support page (known issues and newer out-of-band updates).
  *
  * Each source has its own "checked" time. If one fails, its last good data is kept with
  * its old time, so the page can say that it is out of date. Zero dependencies.
@@ -228,6 +228,39 @@ function parseKnownIssues(html) {
   return { status: 'unstated', issues: [] };
 }
 
+/**
+ * Reads the list of releases beside a Windows support page: when this update came out, whether
+ * Microsoft calls it out-of-band, and any newer out-of-band update for the same versions.
+ * Microsoft's security feed leaves out the ones that only fix bugs. Newest first.
+ * `replaces` lists what this update took over from since Patch Tuesday (`since`).
+ */
+function parseHistory(html, kb, since) {
+  const all = new Map();
+  for (const a of html.matchAll(/<a[^>]*>([\s\S]*?)<\/a>/gi)) {
+    const m = plain(a[1]).match(/^([A-Z][a-z]{2})[a-z]* (\d{1,2}), (\d{4})\s*[\u2013\u2014-]\s*KB(\d{6,8})\s*\(OS Builds? ([^)]+)\)\s*(Out-of-band|Preview)?/i);
+    if (!m || MONTHS.indexOf(m[1]) < 0) continue;
+    const date = `${m[3]}-${String(MONTHS.indexOf(m[1]) + 1).padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+    all.set(m[4], { kb: m[4], date, oob: /out/i.test(m[6] || ''), preview: /preview/i.test(m[6] || ''), builds: new Map([...m[5].matchAll(/(\d+)\.(\d+)/g)].map((b) => [b[1], +b[2]])) });
+  }
+  const own = all.get(kb);
+  if (!own) return { date: '', oob: false, newer: [], replaces: [] };
+  const newer = [...all.values()]
+    .filter((x) => x.oob && [...x.builds].some(([branch, n]) => own.builds.has(branch) && n > own.builds.get(branch)))
+    .sort((a, b) => b.date.localeCompare(a.date) || Number(b.kb) - Number(a.kb))
+    .map((x) => ({ kb: x.kb, date: x.date, partial: [...own.builds.keys()].some((branch) => !x.builds.has(branch)) }));
+  const replaces = [...all.values()]
+    .filter((x) => since && !x.preview && x.date >= since && [...x.builds].some(([branch, n]) => n < own.builds.get(branch)))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map((x) => ({ kb: x.kb, date: x.date }));
+  return { date: own.date, oob: own.oob, newer, replaces };
+}
+
+/** What an out-of-band update is for. It counts as security unless Microsoft says it isn't. */
+function parseRelease(html) {
+  const fixes = [...html.matchAll(/<(strong|b)>\s*\[([^\]<]{2,80})\]/gi)].map((m) => plain(m[2]).replace(/\s*\(known issue\)/i, ''));
+  return { security: !/\bThis (is a )?non-security\b/i.test(plain(html)), fixes: [...new Set(fixes)] };
+}
+
 function secondTuesday(year, month) {
   const first = new Date(Date.UTC(year, month, 1)).getUTCDay();
   return Date.UTC(year, month, 1 + ((2 - first + 7) % 7) + 7, 18);
@@ -241,7 +274,36 @@ function pickMonth(list, now) {
     .sort((a, b) => b.year - a.year || b.month - a.month)[0] || null;
 }
 
-async function get(url, type, tries = 3) {
+/**
+ * Microsoft also publishes "early" lists (such as Dec-2026) for fixes that can't wait for Patch
+ * Tuesday. Use this month's, and anything already out for later months.
+ */
+function earlyIds(list, pick) {
+  return list.map((x) => x.ID).filter((id) => {
+    const a = /^([A-Z][a-z]{2})-(\d{4})$/.exec(id), b = /^(\d{4})-([A-Z][a-z]{2})$/.exec(id);
+    const month = MONTHS.indexOf(a ? a[1] : b ? b[2] : ''), year = +(a ? a[2] : b ? b[1] : 0);
+    if (month < 0) return false;
+    const ahead = (year - pick.year) * 12 + month - pick.month;
+    return ahead > 0 || (ahead === 0 && !!a);
+  });
+}
+
+/** Adds early lists to the main one. A CVE in both keeps its main entry and gains any extra fixes. */
+function mergeDocs(main, extras) {
+  const names = new Map(main.ProductTree.FullProductName.map((p) => [p.ProductID, p]));
+  const vulns = new Map((main.Vulnerability || []).map((v) => [v.CVE, v]));
+  for (const d of extras) {
+    for (const p of (d.ProductTree && d.ProductTree.FullProductName) || []) if (!names.has(p.ProductID)) names.set(p.ProductID, p);
+    for (const v of d.Vulnerability || []) {
+      const known = vulns.get(v.CVE);
+      const fixes = (v.Remediations || []).filter((r) => r.Type === 2);
+      vulns.set(v.CVE, known ? { ...known, Remediations: [...(known.Remediations || []), ...fixes] } : v);
+    }
+  }
+  return { ProductTree: { FullProductName: [...names.values()] }, Vulnerability: [...vulns.values()] };
+}
+
+async function get(url, type, tries = 3, wait = 3000) {
   for (let i = 1; ; i++) {
     try {
       const res = await fetch(url, { headers: { Accept: type === 'json' ? 'application/json' : '*/*', 'User-Agent': 'Mozilla/5.0 (compatible; patch-planner)' }, signal: AbortSignal.timeout(180000) });
@@ -250,7 +312,7 @@ async function get(url, type, tries = 3) {
       return type === 'buffer' ? Buffer.from(await res.arrayBuffer()) : await res.text();
     } catch (e) {
       if (i >= tries) throw new Error(`${url}: ${e.message}`);
-      await new Promise((r) => setTimeout(r, 3000 * i));
+      await new Promise((r) => setTimeout(r, wait * i));
     }
   }
 }
@@ -286,7 +348,10 @@ async function main() {
     if (kev.size < 1000) throw new Error('KEV list looks incomplete');
     const pick = pickMonth(list.value, now);
     if (!pick) throw new Error('No monthly document found');
-    const doc = await get(`${MSRC}cvrf/${pick.id}`, 'json');
+    const main = await get(`${MSRC}cvrf/${pick.id}`, 'json');
+    const early = [];
+    for (const id of earlyIds(list.value, pick)) early.push(await get(`${MSRC}cvrf/${id}`, 'json'));
+    const doc = mergeDocs(main, early);
     const products = summarise(doc, kev, epss);
     if (!products.win11.updates.length || !products.ws2022.updates.length) throw new Error('Microsoft feed has no Windows updates in it');
     data = {
@@ -311,15 +376,36 @@ async function main() {
   if (prev) for (const p of Object.values(prev.products)) for (const u of p.updates) for (const k of u.kbs) if (k.kb && k.read) old.set(k.kb, k.read);
   const kbs = [...new Set(Object.values(data.products).flatMap((p) => p.updates.flatMap((u) => u.kbs.map((k) => k.kb))).filter(Boolean))];
   let failed = 0;
+  // Microsoft refuses requests for a short while after about 30 in quick succession, so go gently.
+  const page = async (n) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    return get(`https://support.microsoft.com/help/${n}`, 'text', 3, 15000);
+  };
   for (const kb of kbs) {
-    try { pages.set(kb, parseKnownIssues(await get(`https://support.microsoft.com/help/${kb}`, 'text', 2))); }
-    catch (e) { failed++; console.error(e.message); pages.set(kb, old.get(kb) || { status: 'unread', issues: [] }); }
+    try {
+      const html = await page(kb), read = parseKnownIssues(html), h = parseHistory(html, kb, data.released);
+      Object.assign(read, { date: h.date, oob: h.oob });
+      if (h.replaces.length) read.replaces = h.replaces;
+      if (h.newer.length) {
+        // Usually one. If there are several, the newest contains the rest, so show it with everything they fix.
+        const releases = [];
+        for (const n of h.newer) {
+          const body = await page(n.kb);
+          releases.push(parseRelease(body));
+          for (const i of parseKnownIssues(body).issues) if (!read.issues.some((x) => x.id === i.id)) read.issues.push(i);
+        }
+        if (read.issues.length) read.status = 'listed';
+        read.newer = { ...h.newer[0], url: `https://support.microsoft.com/help/${h.newer[0].kb}`, security: releases.some((r) => r.security), fixes: [...new Set(releases.flatMap((r) => r.fixes))] };
+      }
+      pages.set(kb, read);
+    } catch (e) { failed++; console.error(e.message); pages.set(kb, old.get(kb) || { status: 'unread', issues: [] }); }
   }
   if (!failed) data.sources.issues = { checked: stamp };
   else if (!data.sources.issues) data.sources.issues = { checked: '' };
   for (const p of Object.values(data.products)) for (const u of p.updates) {
     const reads = u.kbs.map((k) => { if (k.kb) k.read = pages.get(k.kb); return k.kb ? k.read : { status: 'unstated', issues: [] }; });
     for (const r of reads) for (const i of r.issues) if (!u.issues.some((x) => x.id === i.id)) u.issues.push(i);
+    for (const k of u.kbs) if (k.read) { k.date = k.read.date || ''; k.oob = !!k.read.oob; if (k.read.newer) k.newer = k.read.newer; if (k.read.replaces) k.replaces = k.read.replaces; }
     const has = (s) => reads.some((r) => r.status === s);
     u.issueStatus = u.issues.length ? 'listed' : has('unread') ? 'unread' : has('unstated') ? 'unstated' : 'none';
   }
@@ -328,5 +414,5 @@ async function main() {
   console.log(`Patch Planner data: ${data.month}, ${kbs.length} support pages read, ${failed} failed`);
 }
 
-module.exports = { summarise, parseKnownIssues, pickMonth, secondTuesday, cmpBuild, roleOf, parseEpss };
+module.exports = { summarise, parseKnownIssues, parseHistory, parseRelease, earlyIds, mergeDocs, pickMonth, secondTuesday, cmpBuild, roleOf, parseEpss };
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
