@@ -268,14 +268,13 @@ body:has(.prose) .bg-fx { opacity: .4; } /* keep long-form reading calm */
 .chapter-head h3 { font-size: clamp(1.4rem, 2.6vw, 2.2rem); letter-spacing: -.03em; }
 .chapter-head p { margin-top: 8px; font: 500 12.5px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
 
-.bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
-.cell { container-type: inline-size; grid-column: span 4; min-width: 0; }
-.s5 { grid-column: span 5; } .s6 { grid-column: span 6; } .s7 { grid-column: span 7; } .s8 { grid-column: span 8; } .s12 { grid-column: span 12; }
+.bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.cell { min-width: 0; }
 
 .card {
   --mx: 50%; --my: 0%; --rx: 0deg; --ry: 0deg;
   position: relative; isolation: isolate; overflow: hidden;
-  display: grid; height: 100%;
+  display: grid; grid-template-rows: auto 1fr; height: 100%;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
   transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
   transition: transform .5s var(--ease), border-color .3s, box-shadow .4s;
@@ -303,20 +302,11 @@ body:has(.prose) .bg-fx { opacity: .4; } /* keep long-form reading calm */
 .card-body { display: flex; flex-direction: column; gap: 10px; padding: clamp(20px, 2.2vw, 28px); }
 .tag { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; font: 500 11.5px/1 var(--font-mono); letter-spacing: .09em; text-transform: uppercase; color: var(--c); }
 .tag::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--c); }
-.card h3 { font-size: clamp(1.2rem, 1.7vw, 1.5rem); letter-spacing: -.025em; line-height: 1.1; }
-.card p { font-size: .98rem; color: var(--text-2); }
+.card h3 { font-size: clamp(1.2rem, 1.7vw, 1.5rem); letter-spacing: -.025em; line-height: 1.1; min-height: 2.2em; } /* room for two lines, so every card matches */
+.card p { font-size: .98rem; line-height: 1.6; min-height: 4.8em; color: var(--text-2); } /* three lines */
 .cta { margin-top: auto; padding-top: 10px; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; color: var(--c); }
 .cta svg { width: 17px; height: 17px; transition: transform .35s var(--ease); }
 .card:hover .cta svg { transform: translate(4px, -3px); }
-
-/* Wide cells lay their card out sideways, driven by the cell's own width */
-@container (min-width: 640px) {
-  .card { grid-template-columns: 1.15fr 1fr; }
-  .card-media { aspect-ratio: auto; min-height: 280px; border-bottom: 0; border-right: 1px solid var(--line); }
-  .card-body { justify-content: center; padding: clamp(28px, 3.6vw, 52px); }
-  .card h3 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); }
-  .card p { font-size: 1.05rem; max-width: 42ch; }
-}
 
 /* Cards sit at full size so their text stays readable, and lift slightly under the pointer (mouse devices only).
    Uses the individual `scale` property so it composes with the tilt transform in main.js. */
@@ -441,10 +431,7 @@ body:has(.prose) .bg-fx { opacity: .4; } /* keep long-form reading calm */
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1020px) {
-  /* Flex-wrap so a lone card on the last row stretches to fill it */
-  .bento { display: flex; flex-wrap: wrap; }
-  .cell { grid-column: auto; flex: 1 1 calc(50% - 8px); }
-  .s7, .s8, .s12 { flex-basis: 100%; }
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .about-grid { grid-template-columns: 1fr; }
   .about-intro { position: static; }
   .hero-bottom { grid-template-columns: 1fr; }
@@ -453,7 +440,7 @@ body:has(.prose) .bg-fx { opacity: .4; } /* keep long-form reading calm */
   .nav-links, .nav .btn, .icon-btn .label, .icon-btn kbd { display: none; }
   .nav { padding-right: 8px; }
   .icon-btn.kbd-btn { width: 40px; padding: 0; justify-content: center; }
-  .cell, .s7, .s8, .s12 { flex-basis: 100%; }
+  .bento { grid-template-columns: minmax(0, 1fr); }
   .post-row { grid-template-columns: 1fr auto; }
   .post-meta { grid-column: 1 / -1; display: flex; gap: 12px; }
   .post-meta b { display: inline; }

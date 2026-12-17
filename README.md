@@ -80,9 +80,9 @@ command palette.
 
 ## Adding or changing a tool
 
-Copy an existing `.cell` in `index.html` and set its width with a span class:
-`s4` (a third), `s5`, `s6` (half), `s7`, `s8` (two thirds) or `s12` (full width;
-shown sideways). Chapters are `.chapter` blocks coloured by `g-it`, `g-road`,
+Copy an existing `.cell` in `index.html` and put it first in its chapter: cards run
+newest first. Every card is the same size, so keep the description to about 100
+characters (three lines). Chapters are `.chapter` blocks coloured by `g-it`, `g-road`,
 `g-biz` (a single cell can take `g-side`). Add the tool to `data/commands.json` so
 it shows up in the palette, and refresh its screenshot (below).
 
