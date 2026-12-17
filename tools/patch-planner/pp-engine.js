@@ -95,6 +95,19 @@
     }
   }
 
+  // One answer for the whole update: 'yes', 'some' (at least one of its KBs), 'maybe', 'no' or 'unstated'.
+  function restartOf(update) {
+    var r = (update.kbs || []).map(function (k) { return k.restart || ''; });
+    function has(x) { return r.indexOf(x) !== -1; }
+    if (has('yes')) return r.every(function (x) { return x === 'yes'; }) ? 'yes' : 'some';
+    return has('maybe') ? 'maybe' : has('') || !r.length ? 'unstated' : 'no';
+  }
+
+  // "Done" belongs to these exact KBs in this month, so a newer update is never counted as done.
+  function updateKey(update, month) {
+    return month + '|' + update.id + '|' + (update.kbs || []).map(function (k) { return k.kb || (k.builds || []).join('+'); }).sort().join(',');
+  }
+
   // Issues count as serious until somebody has reviewed them.
   function issueView(issue, review) {
     var r = review && review.approved && review.issues ? review.issues[issue.id] : null;
@@ -110,10 +123,10 @@
     return r;
   }
 
-  // choices = { have: { win11: true }, net: { ws2022: true }, roles: { iis: true } }
+  // choices = { have: { win11: true }, net: { ws2022: true }, roles: { iis: true }, done: { [updateKey]: true } }
   function plan(data, choices, review) {
-    var out = { now: [], week: [], normal: [], jobs: [], missing: [] };
-    var have = choices.have || {}, net = choices.net || {}, roles = effectiveRoles(choices);
+    var out = { now: [], week: [], normal: [], done: [], jobs: [], missing: [] };
+    var have = choices.have || {}, net = choices.net || {}, done = choices.done || {}, roles = effectiveRoles(choices);
     var rev = review && review.month === data.month ? review : null;
 
     PRODUCTS.forEach(function (p, order) {
@@ -124,7 +137,10 @@
       d.updates.forEach(function (u) {
         var ctx = { net: !!(p.net && net[p.id]), roles: p.server ? roles : {} };
         var a = assess(u, ctx);
-        out[a.group].push({
+        var key = updateKey(u, data.month), line = data.month + '|' + u.id + '|';
+        out[done[key] ? 'done' : a.group].push({
+          key: key, restart: restartOf(u),
+          replaced: !done[key] && Object.keys(done).some(function (k) { return done[k] && k.indexOf(line) === 0; }),
           product: p, update: u, net: ctx.net, group: a.group, why: a.why, flaw: a.flaw, others: a.others, order: order,
           reason: reason(a, u, p),
           issues: (u.issues || []).map(function (i) { return issueView(i, rev); })
@@ -156,5 +172,5 @@
     return Object.keys(data.sources).filter(function (k) { return hoursSince(data.sources[k].checked, now) > STALE_HOURS; });
   }
 
-  return { PRODUCTS: PRODUCTS, ROLES: ROLES, GROUPS: GROUPS, EPSS_LIKELY: EPSS_LIKELY, STALE_HOURS: STALE_HOURS, isActive: isActive, isLikely: isLikely, classify: classify, assess: assess, reason: reason, plan: plan, effectiveRoles: effectiveRoles, hoursSince: hoursSince, staleSources: staleSources };
+  return { PRODUCTS: PRODUCTS, ROLES: ROLES, GROUPS: GROUPS, EPSS_LIKELY: EPSS_LIKELY, STALE_HOURS: STALE_HOURS, isActive: isActive, isLikely: isLikely, classify: classify, assess: assess, reason: reason, restartOf: restartOf, updateKey: updateKey, plan: plan, effectiveRoles: effectiveRoles, hoursSince: hoursSince, staleSources: staleSources };
 });

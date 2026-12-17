@@ -58,6 +58,7 @@ const ROLE_RULES = [
   ['wds', /Deployment Services/i],
 ];
 
+const RESTART = ['', 'no', 'maybe', 'yes'];
 const val = (x) => (x && x.Description && x.Description.Value) || '';
 const isKb = (s) => /^\d{6,8}$/.test(s);
 const cveUrl = (cve) => `https://msrc.microsoft.com/update-guide/vulnerability/${cve}`;
@@ -124,7 +125,9 @@ function summarise(doc, kev, epss) {
     if (hit) targets.set(pid, { id: hit.t.id, line: 'netfx', version: hit.m[1].replace(/ AND /g, ' and ') });
   }
 
-  const lines = new Map(), noFix = new Map(), replacedBy = new Map();
+  const lines = new Map(), noFix = new Map(), replacedBy = new Map(), restarts = new Map();
+  // Microsoft repeats the restart answer for every flaw, but leaves some blank. Keep the most cautious one.
+  const restartKey = (t, kb, build) => kb || `${t.id}|${t.version}|${build}`;
   for (const v of doc.Vulnerability || []) {
     let flaw = null;
     const get = () => flaw || (flaw = readFlaw(v, kev, epss));
@@ -145,9 +148,11 @@ function summarise(doc, kev, epss) {
         // including emergency updates that came out after Patch Tuesday.
         const kb = isKb(val(r)) ? val(r) : '';
         const build = /^[\d.]+$/.test(r.FixedBuild || '') ? r.FixedBuild : '';
+        const ask = ((r.RestartRequired && r.RestartRequired.Value) || '').toLowerCase(), rk = restartKey(t, kb, build);
+        if (RESTART.indexOf(ask) > RESTART.indexOf(restarts.get(rk) || '')) restarts.set(rk, ask);
         const cur = L.versions.get(t.version);
         if (!cur || cmpBuild(build, cur.build) > 0 || (!cur.build && Number(kb) > Number(cur.kb))) {
-          L.versions.set(t.version, { version: t.version, kb, build, url: kb ? `https://support.microsoft.com/help/${kb}` : (/^https:/.test(r.URL || '') ? r.URL : cveUrl(v.CVE)), restart: (r.RestartRequired && r.RestartRequired.Value) || '' });
+          L.versions.set(t.version, { version: t.version, kb, build, url: kb ? `https://support.microsoft.com/help/${kb}` : ([r.URL, r.FixedBuild].find((x) => /^https:/.test(x || '')) || cveUrl(v.CVE)) });
         }
       }
     }
@@ -175,7 +180,8 @@ function summarise(doc, kev, epss) {
         if (seen.size) x.url = `https://support.microsoft.com/help/${x.kb}`;
       }
       const key = x.kb || x.url;
-      if (!kbs.has(key)) kbs.set(key, { kb: x.kb, url: x.url, versions: [] });
+      if (!kbs.has(key)) kbs.set(key, { kb: x.kb, url: x.url, versions: [], restart: restarts.get(restartKey({ id: L.id, version: x.version }, x.kb, x.build)) || '' });
+      if (!x.kb && x.build) (kbs.get(key).builds = kbs.get(key).builds || []).push(x.build);
       if (x.version) kbs.get(key).versions.push(x.version);
     }
     products[L.id].updates.push({

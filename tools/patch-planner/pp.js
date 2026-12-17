@@ -12,6 +12,16 @@
     normal: ['Normal rollout', 'Test on a few machines, then do the rest on your usual schedule.']
   };
 
+  var RESTART_TEXT = {
+    yes: 'Restart needed. The update isn’t finished until you restart.',
+    some: 'Restart needed for at least one of these, so plan for it.',
+    maybe: 'May need a restart, so plan for one.',
+    no: 'Microsoft says no restart is needed.',
+    unstated: 'Microsoft’s list doesn’t say if a restart is needed. Check the update page.'
+  };
+  var REPLACED_TEXT = 'You marked this as done, but Microsoft’s list has changed since. Check you have the version below.';
+  var DONE_TEXT = 'Done on every machine, restarts included';
+
   // ---------- saved choices ----------
   function pick(raw, ids) {
     var out = {};
@@ -23,7 +33,8 @@
     try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* storage blocked or corrupt */ }
     raw = raw || {};
     var ids = E.PRODUCTS.map(function (p) { return p.id; });
-    return { have: pick(raw.have, ids), net: pick(raw.net, ids), roles: pick(raw.roles, E.ROLES.map(function (r) { return r.id; })) };
+    var done = pick(raw.done, Object.keys(raw.done || {}).filter(function (k) { return /^\d{4}-\d{2}\|/.test(k); }));
+    return { done: done, have: pick(raw.have, ids), net: pick(raw.net, ids), roles: pick(raw.roles, E.ROLES.map(function (r) { return r.id; })) };
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(choices)); }
@@ -88,7 +99,10 @@
     });
     var act = el('div', 'pp-form-actions'), clear = el('button', 'btn btn-secondary btn-small', 'Clear all');
     clear.type = 'button';
-    clear.addEventListener('click', function () { choices = { have: {}, net: {}, roles: {} }; save(); redraw(); });
+    clear.addEventListener('click', function () { 
+      if (Object.keys(choices.done).length && !window.confirm('This also clears the updates you marked as done. Clear everything?')) return;
+      choices = { have: {}, net: {}, roles: {}, done: {} }; save(); redraw();
+    });
     act.appendChild(clear);
     form.appendChild(act);
   }
@@ -116,21 +130,51 @@
     return i.level === 'serious' ? 'Serious: test on one machine first and have a way to undo it' : 'Minor';
   }
 
+  function markDone(item, on) {
+    if (on) {
+      // Earlier months can never match again, so drop them.
+      Object.keys(choices.done).forEach(function (k) { if (k.slice(0, 7) < data.month) delete choices.done[k]; });
+    }
+    set(choices.done, item.key, on);
+    say(on ? title(item) + ' moved to Done, at the bottom of your plan.' : title(item) + ' is back in your plan.');
+    save(); drawPlan();
+    $('plan').focus({ preventScroll: true });
+  }
+  function doneTick(item, on) {
+    var l = el('label', 'pp-check pp-done-tick'), i = el('input');
+    i.type = 'checkbox'; i.checked = on;
+    i.setAttribute('aria-label', title(item) + ': ' + DONE_TEXT);
+    i.addEventListener('change', function () { markDone(item, i.checked); });
+    l.appendChild(i); l.appendChild(el('span', '', DONE_TEXT));
+    return l;
+  }
+  function installLine(item, label) {
+    var kb = el('p', 'pp-kbs');
+    kb.appendChild(document.createTextNode(label + ': '));
+    item.update.kbs.forEach(function (k, n) {
+      if (n) kb.appendChild(document.createTextNode(', '));
+      kb.appendChild(link(updateName(k, item), k.url));
+      if (k.kb && k.versions.length) kb.appendChild(document.createTextNode(' (' + k.versions.join(', ') + ')'));
+    });
+    return kb;
+  }
+  function drawDone(item) {
+    var box = el('article', 'pp-item');
+    box.appendChild(el('h4', '', title(item)));
+    box.appendChild(installLine(item, 'Installed'));
+    box.appendChild(doneTick(item, true));
+    return box;
+  }
+
   function drawItem(item) {
     var u = item.update, box = el('article', 'pp-item'), head = el('div', 'pp-item-head');
     head.appendChild(el('h4', '', title(item)));
     head.appendChild(el('span', 'pp-tag', (item.net ? 'Internet-facing, fixes ' : 'Fixes ') + u.total.toLocaleString('en-GB') + (u.total === 1 ? ' flaw' : ' flaws')));
     box.appendChild(head);
+    if (item.replaced) box.appendChild(el('p', 'pp-replaced', REPLACED_TEXT));
     box.appendChild(el('p', 'pp-reason', item.reason));
-
-    var kb = el('p', 'pp-kbs');
-    kb.appendChild(document.createTextNode('Install: '));
-    u.kbs.forEach(function (k, n) {
-      if (n) kb.appendChild(document.createTextNode(', '));
-      kb.appendChild(link(updateName(k, item), k.url));
-      if (k.kb && k.versions.length) kb.appendChild(document.createTextNode(' (' + k.versions.join(', ') + ')'));
-    });
-    box.appendChild(kb);
+    box.appendChild(installLine(item, 'Install'));
+    box.appendChild(el('p', 'pp-restart', RESTART_TEXT[item.restart]));
 
     if (item.issues.length) {
       var w = el('div', 'pp-issues'), ul = el('ul');
@@ -164,6 +208,7 @@
       d.appendChild(list);
       box.appendChild(d);
     }
+    box.appendChild(doneTick(item, false));
     return box;
   }
 
@@ -180,7 +225,7 @@
       empty.appendChild(el('p', '', 'Or load a typical small office: Windows 11 laptops, Office, a Server 2022 domain controller and an Exchange server.'));
       b.type = 'button';
       b.addEventListener('click', function () {
-        choices = { have: { win11: true, office: true, ws2022: true, exchange: true }, net: { exchange: true }, roles: { dc: true, dns: true } };
+        choices = { done: choices.done, have: { win11: true, office: true, ws2022: true, exchange: true }, net: { exchange: true }, roles: { dc: true, dns: true } };
         save(); redraw();
       });
       empty.appendChild(b);
@@ -188,6 +233,7 @@
       return;
     }
     var p = current();
+    if (p.done.length) out.appendChild(el('p', 'pp-progress', progress(p)));
     if (p.jobs.length) {
       var j = el('section', 'pp-jobs'), ul = el('ul');
       j.appendChild(el('h3', '', 'Also do this'));
@@ -202,11 +248,23 @@
     E.GROUPS.forEach(function (g) {
       var s = el('section', 'pp-group ' + g);
       s.appendChild(el('h3', '', GROUP_TEXT[g][0]));
-      s.appendChild(el('p', '', p[g].length ? GROUP_TEXT[g][1] : 'Nothing here for what you ticked.'));
+      s.appendChild(el('p', '', p[g].length ? GROUP_TEXT[g][1] : p.done.some(function (i) { return i.group === g; }) ? 'Nothing left to do here.' : 'Nothing here for what you ticked.'));
       p[g].forEach(function (i) { s.appendChild(drawItem(i)); });
       out.appendChild(s);
     });
+    if (p.done.length) {
+      var ds = el('section', 'pp-group done');
+      ds.appendChild(el('h3', '', 'Done'));
+      ds.appendChild(el('p', '', 'Your own record. This tool can’t check your machines. Untick one to put it back.'));
+      p.done.forEach(function (i) { ds.appendChild(drawDone(i)); });
+      out.appendChild(ds);
+    }
     if (p.missing.length) out.appendChild(el('p', 'pp-none', 'No update listed this month for: ' + p.missing.map(function (x) { return x.name; }).join(', ') + '.'));
+  }
+
+  function progress(p) {
+    var all = p.done.length + p.now.length + p.week.length + p.normal.length;
+    return p.done.length + ' of ' + all + ' updates marked as done.';
   }
 
   function drawStatus() {
@@ -218,21 +276,28 @@
     $('stale').textContent = stale.length ? 'Some of this is out of date: ' + stale.map(function (k) { return (names[k] || k) + ' (last checked ' + ago(data.sources[k].checked) + ')'; }).join(', ') + '. Check Microsoft’s site before relying on it.' : '';
   }
 
+  function textLine(i) {
+    return '- ' + title(i) + ': ' + i.update.kbs.map(function (k) { return updateName(k, i) + (k.kb && k.versions.length ? ' (' + k.versions.join(', ') + ')' : ''); }).join(', ');
+  }
   function asText() {
     var p = current(), L = ['Patch plan: ' + monthName(data.month) + ' Microsoft updates', $('checked').textContent, ''];
     if (!$('stale').hidden) L.push($('stale').textContent, '');
+    if (p.done.length) L.push(progress(p), '');
     if (p.jobs.length) { L.push('ALSO DO THIS'); p.jobs.forEach(function (j) { L.push('- ' + j.text + (j.url ? ' ' + j.url : '')); }); L.push(''); }
     E.GROUPS.forEach(function (g) {
       if (!p[g].length) return;
       L.push(GROUP_TEXT[g][0].toUpperCase());
       p[g].forEach(function (i) {
-        L.push('- ' + title(i) + ': ' + i.update.kbs.map(function (k) { return updateName(k, i) + (k.kb && k.versions.length ? ' (' + k.versions.join(', ') + ')' : ''); }).join(', '));
+        L.push(textLine(i));
+        if (i.replaced) L.push('  ' + REPLACED_TEXT);
         L.push('  Why: ' + i.reason);
+        L.push('  ' + RESTART_TEXT[i.restart]);
         i.issues.forEach(function (x) { L.push('  Watch out: ' + x.title + '. ' + levelText(x) + '.'); });
         if (!i.issues.length && issuesNote(i.update)) L.push('  ' + issuesNote(i.update));
       });
       L.push('');
     });
+    if (p.done.length) { L.push('DONE (as ticked by you)'); p.done.forEach(function (i) { L.push(textLine(i)); }); L.push(''); }
     L.push('Covers Microsoft products only. Made with https://builtbynick.co.uk/tools/patch-planner/');
     return L.join('\n');
   }

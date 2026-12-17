@@ -1,20 +1,20 @@
 {
  "version": 1,
- "generated": "2026-12-16T19:42:38.646Z",
+ "generated": "2026-12-17T00:23:53.625Z",
  "month": "2026-12",
  "released": "2026-12-08",
  "sources": {
   "msrc": {
-   "checked": "2026-12-16T19:42:38.646Z"
+   "checked": "2026-12-17T00:23:53.625Z"
   },
   "kev": {
-   "checked": "2026-12-16T19:42:38.646Z"
+   "checked": "2026-12-17T00:23:53.625Z"
   },
   "epss": {
-   "checked": "2026-12-16T19:42:38.646Z"
+   "checked": "2026-12-17T00:23:53.625Z"
   },
   "issues": {
-   "checked": "2026-12-16T19:42:38.646Z"
+   "checked": "2026-12-17T00:23:53.625Z"
   }
  },
  "products": {
@@ -32,6 +32,7 @@
         "25H2",
         "26H2"
        ],
+       "restart": "yes",
        "read": {
         "status": "listed",
         "issues": [
@@ -72,6 +73,7 @@
        "versions": [
         "26H1"
        ],
+       "restart": "yes",
        "read": {
         "status": "listed",
         "issues": [
@@ -176,6 +178,7 @@
        "versions": [
         "3.5"
        ],
+       "restart": "maybe",
        "read": {
         "status": "none",
         "issues": []
@@ -187,6 +190,7 @@
        "versions": [
         "3.5 and 4.8.1"
        ],
+       "restart": "maybe",
        "read": {
         "status": "none",
         "issues": []
@@ -198,6 +202,7 @@
        "versions": [
         "4.8.1"
        ],
+       "restart": "maybe",
        "read": {
         "status": "none",
         "issues": []
@@ -237,6 +242,7 @@
        "kb": "5143583",
        "url": "https://support.microsoft.com/help/5143583",
        "versions": [],
+       "restart": "yes",
        "read": {
         "status": "none",
         "issues": []
@@ -290,6 +296,7 @@
        "versions": [
         "3.5 and 4.8"
        ],
+       "restart": "maybe",
        "read": {
         "status": "none",
         "issues": []
@@ -301,6 +308,7 @@
        "versions": [
         "3.5 and 4.8.1"
        ],
+       "restart": "maybe",
        "read": {
         "status": "none",
         "issues": []
@@ -340,6 +348,7 @@
        "kb": "5143580",
        "url": "https://support.microsoft.com/help/5143580",
        "versions": [],
+       "restart": "yes",
        "read": {
         "status": "listed",
         "issues": [
@@ -416,6 +425,7 @@
        "versions": [
         "3.5 and 4.8.1"
        ],
+       "restart": "maybe",
        "read": {
         "status": "none",
         "issues": []
@@ -455,6 +465,7 @@
        "kb": "5143584",
        "url": "https://support.microsoft.com/help/5143584",
        "versions": [],
+       "restart": "yes",
        "read": {
         "status": "listed",
         "issues": [
@@ -524,6 +535,7 @@
        "versions": [
         "3.5 and 4.8"
        ],
+       "restart": "maybe",
        "read": {
         "status": "none",
         "issues": []
@@ -535,6 +547,7 @@
        "versions": [
         "3.5 and 4.8.1"
        ],
+       "restart": "maybe",
        "read": {
         "status": "none",
         "issues": []
@@ -574,6 +587,7 @@
        "kb": "5143582",
        "url": "https://support.microsoft.com/help/5143582",
        "versions": [],
+       "restart": "yes",
        "read": {
         "status": "none",
         "issues": []
@@ -627,6 +641,7 @@
        "versions": [
         "3.5 and 4.6.2/4.7/4.7.1/4.7.2"
        ],
+       "restart": "maybe",
        "read": {
         "status": "none",
         "issues": []
@@ -638,6 +653,7 @@
        "versions": [
         "3.5 and 4.8"
        ],
+       "restart": "maybe",
        "read": {
         "status": "none",
         "issues": []
@@ -677,6 +693,7 @@
        "kb": "5143581",
        "url": "https://support.microsoft.com/help/5143581",
        "versions": [],
+       "restart": "yes",
        "read": {
         "status": "none",
         "issues": []
@@ -723,6 +740,7 @@
        "versions": [
         "3.5 and 4.6.2/4.7/4.7.1/4.7.2"
        ],
+       "restart": "yes",
        "read": {
         "status": "none",
         "issues": []
@@ -734,6 +752,7 @@
        "versions": [
         "4.8"
        ],
+       "restart": "maybe",
        "read": {
         "status": "none",
         "issues": []
@@ -775,6 +794,7 @@
        "versions": [
         "SE CU1"
        ],
+       "restart": "yes",
        "read": {
         "status": "unstated",
         "issues": []
@@ -786,6 +806,7 @@
        "versions": [
         "SE RTM"
        ],
+       "restart": "yes",
        "read": {
         "status": "unstated",
         "issues": []
@@ -835,6 +856,7 @@
        "versions": [
         "Subscription Edition"
        ],
+       "restart": "",
        "read": {
         "status": "unstated",
         "issues": []
@@ -882,6 +904,7 @@
        "versions": [
         "2017 GDR"
        ],
+       "restart": "yes",
        "read": {
         "status": "unstated",
         "issues": []
@@ -893,6 +916,7 @@
        "versions": [
         "2017 CU31"
        ],
+       "restart": "yes",
        "read": {
         "status": "unstated",
         "issues": []
@@ -904,6 +928,7 @@
        "versions": [
         "2022 CU28"
        ],
+       "restart": "yes",
        "read": {
         "status": "none",
         "issues": []
@@ -915,6 +940,7 @@
        "versions": [
         "2019 CU32"
        ],
+       "restart": "yes",
        "read": {
         "status": "unstated",
         "issues": []
@@ -926,6 +952,7 @@
        "versions": [
         "2025 CU11"
        ],
+       "restart": "yes",
        "read": {
         "status": "none",
         "issues": []
@@ -937,6 +964,7 @@
        "versions": [
         "2019 GDR"
        ],
+       "restart": "yes",
        "read": {
         "status": "unstated",
         "issues": []
@@ -948,6 +976,7 @@
        "versions": [
         "2025 GDR"
        ],
+       "restart": "yes",
        "read": {
         "status": "unstated",
         "issues": []
@@ -959,6 +988,7 @@
        "versions": [
         "2022 GDR"
        ],
+       "restart": "yes",
        "read": {
         "status": "unstated",
         "issues": []
@@ -983,10 +1013,11 @@
      "kbs": [
       {
        "kb": "",
-       "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-122553",
+       "url": "https://aka.ms/OfficeSecurityReleases",
        "versions": [
         "Microsoft 365 Apps"
-       ]
+       ],
+       "restart": ""
       },
       {
        "kb": "",
@@ -994,6 +1025,11 @@
        "versions": [
         "Office LTSC 2021",
         "Office LTSC 2024"
+       ],
+       "restart": "",
+       "builds": [
+        "16.0.14334.21116",
+        "16.0.17932.21216"
        ]
       }
      ],
@@ -1016,7 +1052,8 @@
       {
        "kb": "",
        "url": "https://portal.azure.com/#view/Microsoft_AAD_Connect_Provisioning/AADConnectMenu.MenuView/~/GetStarted/ProvisioningGetStartedSelectedTabId/Manage",
-       "versions": []
+       "versions": [],
+       "restart": "no"
       }
      ],
      "total": 1,

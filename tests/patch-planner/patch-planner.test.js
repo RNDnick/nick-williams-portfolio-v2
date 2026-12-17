@@ -115,3 +115,71 @@ test('roles come from clear wording only', () => {
   assert.equal(C.roleOf('.NET Framework Remote Code Execution', ['How could an attacker exploit this? Send a request to an affected ASP.NET application']), 'iis');
   assert.equal(C.roleOf('.NET Framework Remote Code Execution', ['Open a file']), '');
 });
+
+// ---------- restarts ----------
+const fixFor = (kb, restart, extra) => Object.assign({ Type: 2, Description: { Value: kb }, FixedBuild: '10.0.1.1', SubType: 'Security Update', ProductID: ['1'] }, restart ? { RestartRequired: { Value: restart } } : {}, extra);
+const collect = (name, ...fixes) => C.summarise({
+  ProductTree: { FullProductName: [{ ProductID: '1', Value: name }] },
+  Vulnerability: fixes.map((r, i) => ({ CVE: 'CVE-' + i, Title: { Value: 'T' }, Threats: [], Notes: [], ProductStatuses: [], Remediations: [r] })),
+}, new Set(), new Map());
+
+test('the restart answer is found even if only one flaw states it', () => {
+  const restart = (...fixes) => collect('Windows Server 2022', ...fixes).ws2022.updates[0].kbs[0].restart;
+  assert.equal(restart(fixFor('5143584'), fixFor('5143584', 'Yes')), 'yes');
+  assert.equal(restart(fixFor('5143584', 'Yes'), fixFor('5143584')), 'yes');
+  assert.equal(restart(fixFor('5143584', 'No'), fixFor('5143584', 'Maybe')), 'maybe');
+  assert.equal(restart(fixFor('5143584')), '');
+});
+test('a replaced update does not lend its restart answer to the newer one', () => {
+  const u = collect('Windows Server 2022', fixFor('5133464', 'Yes', { FixedBuild: '10.0.1.0' }), fixFor('5143584')).ws2022.updates[0];
+  assert.deepEqual([u.kbs[0].kb, u.kbs[0].restart], ['5143584', '']);
+});
+test('products without KB numbers get a restart answer too', () => {
+  assert.equal(collect('Microsoft Entra Connect', fixFor('Release Notes', 'No')).entra.updates[0].kbs[0].restart, 'no');
+});
+test('an update with several KBs never sounds safer than its worst one', () => {
+  const r = (...list) => E.restartOf({ kbs: list.map((restart) => ({ restart })) });
+  assert.equal(r('yes', 'yes'), 'yes');
+  assert.equal(r('yes', 'maybe'), 'some');
+  assert.equal(r('no', 'maybe'), 'maybe');
+  assert.equal(r('no', ''), 'unstated');
+  assert.equal(r('no'), 'no');
+  assert.equal(E.restartOf({ kbs: [{}] }), 'unstated'); // data collected before restarts were added
+});
+
+// ---------- done ----------
+const withKb = (kb) => { const d = data(); d.products.ws2022.updates[0].kbs = [{ kb, url: 'u' + kb, versions: [] }]; return d; };
+const mine = (done) => ({ have: { ws2022: true, sql: true }, done });
+
+test('a done update moves out of its group and keeps its details', () => {
+  const d = withKb('100'), key = E.plan(d, mine({}), null).now[0].key;
+  const p = E.plan(d, mine({ [key]: true }), null);
+  assert.deepEqual([p.now.length, p.normal.length, p.done.length], [0, 1, 1]);
+  assert.equal(p.done[0].group, 'now');
+});
+test('a newer KB brings a done update back, and says so', () => {
+  const key = E.plan(withKb('100'), mine({}), null).now[0].key;
+  const p = E.plan(withKb('200'), mine({ [key]: true }), null);
+  assert.deepEqual([p.now.length, p.done.length, p.now[0].replaced], [1, 0, true]);
+  assert.equal(E.plan(withKb('200'), mine({}), null).now[0].replaced, false);
+});
+test('done does not carry into the next month, even for the same link', () => {
+  const d = withKb('100'), key = E.plan(d, mine({}), null).now[0].key;
+  d.month = '2027-01';
+  const p = E.plan(d, mine({ [key]: true }), null);
+  assert.deepEqual([p.done.length, p.now[0].replaced], [0, false]);
+});
+test('KB order does not affect done', () => {
+  const u = (...k) => ({ id: 'a', kbs: k.map((kb) => ({ kb })) });
+  assert.equal(E.updateKey(u('1', '2'), '2026-12'), E.updateKey(u('2', '1'), '2026-12'));
+});
+test('a newer version of a product without KBs counts as a new update', () => {
+  const key = (build) => E.updateKey(collect('Microsoft 365 Apps for Enterprise for 64-bit Systems', fixFor('Release Notes', '', { FixedBuild: build })).office.updates[0], '2026-12');
+  assert.notEqual(key('16.0.20625.20014'), key('16.0.20625.20099'));
+});
+test('Microsoft 365 Apps links to the Office updates page, and a changed link never undoes done', () => {
+  const k = collect('Microsoft 365 Apps for Enterprise for 64-bit Systems', fixFor('Release Notes', '', { FixedBuild: 'https://aka.ms/OfficeSecurityReleases' })).office.updates[0].kbs[0];
+  assert.equal(k.url, 'https://aka.ms/OfficeSecurityReleases');
+  const key = (url) => E.updateKey({ id: 'office', kbs: [{ kb: '', url }] }, '2026-12');
+  assert.equal(key('https://a'), key('https://b'));
+});

@@ -61,7 +61,7 @@
       </div>
       <p class="pp-message no-print" id="message" role="status"></p>
       <p class="pp-stale" id="stale" role="alert" hidden></p>
-      <div id="plan"></div>
+      <div id="plan" tabindex="-1"></div>
     </section>
   </div>
 
@@ -79,8 +79,10 @@
     <ul>
       <li><strong>Sources.</strong> Microsoft's security feed and support pages, the US agency CISA's list of exploited flaws, and EPSS scores from FIRST. They are collected a few times a day. Refresh loads the newest copy.</li>
       <li><strong>Not a scanner.</strong> It doesn't look at your machines, so it can't tell what is already installed. Always check Microsoft's own page before you act.</li>
+      <li><strong>"Done" is your own record.</strong> Tick it once every machine has the update and has restarted. If Microsoft's list moves to a newer update that month, the tick comes off so you can check again. It can't spot that for Microsoft 365 Apps or Entra Connect, because Microsoft's list gives no update number for them.</li>
+      <li><strong>Restarts.</strong> These come from Microsoft's feed. It doesn't give an answer for every product, and the tool says so when it doesn't.</li>
       <li><strong>Not listed.</strong> Other Microsoft products, older versions, Windows hotpatches, and other companies' software.</li>
-      <li><strong>Your choices</strong> are saved in this browser only and are never sent anywhere. Not connected with or endorsed by Microsoft.</li>
+      <li><strong>Your choices and Done ticks</strong> are saved in this browser only and are never sent anywhere, so colleagues won't see them. Use Copy to share your plan. Not connected with or endorsed by Microsoft.</li>
     </ul>
   </section>
 
