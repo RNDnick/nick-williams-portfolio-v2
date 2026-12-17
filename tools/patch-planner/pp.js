@@ -13,9 +13,9 @@
   };
 
   var RESTART_TEXT = {
-    yes: 'Restart needed. The update isn’t finished until you restart.',
-    some: 'Restart needed for at least one of these, so plan for it.',
-    maybe: 'May need a restart, so plan for one.',
+    yes: 'Restart needed. The vulnerabilities aren’t patched until the restart has completed successfully.',
+    some: 'Restart needed for at least one of these. Those vulnerabilities aren’t patched until the restart has completed successfully.',
+    maybe: 'May need a restart. If it asks for one, the vulnerabilities aren’t patched until the restart has completed successfully.',
     no: 'Microsoft says no restart is needed.',
     unstated: 'Microsoft’s list doesn’t say if a restart is needed. Check the update page.'
   };
@@ -111,7 +111,7 @@
   function drawRoles() {
     roles.textContent = '';
     roles.appendChild(el('legend', '', 'What do your servers do?'));
-    roles.appendChild(el('p', 'pp-hint', 'Some flaws only matter on servers doing a certain job. If you are unsure, tick it. Exchange, SharePoint, WSUS and Remote Desktop Gateway all use IIS, so it is counted for you.'));
+    roles.appendChild(el('p', 'pp-hint', 'Some vulnerabilities only matter on servers doing a certain job. If you are unsure, tick it. Exchange, SharePoint, WSUS and Remote Desktop Gateway all use IIS, so it is counted for you.'));
     E.ROLES.forEach(function (r) {
       roles.appendChild(check(r.name, '', choices.roles[r.id], function (on) { set(choices.roles, r.id, on); }));
     });
@@ -169,7 +169,7 @@
   function drawItem(item) {
     var u = item.update, box = el('article', 'pp-item'), head = el('div', 'pp-item-head');
     head.appendChild(el('h4', '', title(item)));
-    head.appendChild(el('span', 'pp-tag', (item.net ? 'Internet-facing, fixes ' : 'Fixes ') + u.total.toLocaleString('en-GB') + (u.total === 1 ? ' flaw' : ' flaws')));
+    head.appendChild(el('span', 'pp-tag', (item.net ? 'Internet-facing, fixes ' : 'Fixes ') + u.total.toLocaleString('en-GB') + (u.total === 1 ? ' vulnerability' : ' vulnerabilities')));
     box.appendChild(head);
     if (item.replaced) box.appendChild(el('p', 'pp-replaced', REPLACED_TEXT));
     box.appendChild(el('p', 'pp-reason', item.reason));
@@ -193,7 +193,7 @@
     var flaws = (item.flaw ? [item.flaw] : []).concat(item.others.map(function (o) { return o.flaw; }));
     if (flaws.length) {
       var d = el('details'), list = el('ul');
-      d.appendChild(el('summary', '', 'The flaws behind this'));
+      d.appendChild(el('summary', '', 'The vulnerabilities behind this'));
       flaws.forEach(function (f) {
         var li = el('li');
         li.appendChild(link(f.cve, f.url));
@@ -270,7 +270,7 @@
   function drawStatus() {
     $('month').textContent = monthName(data.month) + ' updates';
     $('checked').textContent = 'Released ' + dayName(data.released) + ', plus any later fixes. Sources last checked ' + ago(oldest()) + '.';
-    var names = { msrc: 'Microsoft’s update list', kev: 'the exploited flaws list', epss: 'the EPSS scores', issues: 'the known problems' };
+    var names = { msrc: 'Microsoft’s update list', kev: 'the exploited vulnerabilities list', epss: 'the EPSS scores', issues: 'the known problems' };
     var stale = E.staleSources(data, Date.now());
     $('stale').hidden = !stale.length;
     $('stale').textContent = stale.length ? 'Some of this is out of date: ' + stale.map(function (k) { return (names[k] || k) + ' (last checked ' + ago(data.sources[k].checked) + ')'; }).join(', ') + '. Check Microsoft’s site before relying on it.' : '';

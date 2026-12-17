@@ -76,20 +76,20 @@
     var r = a.flaw && a.flaw.role ? byId(ROLES, a.flaw.role) : null;
     switch (a.why) {
       case 'active':
-        return 'Attackers are already using a flaw this fixes' + (r ? ', and it affects a job your servers do: ' + r.name + '.' : '.');
+        return 'Attackers are already using a vulnerability this fixes' + (r ? ', and it affects a job your servers do: ' + r.name + '.' : '.');
       case 'likely-net':
-        return 'It fixes a flaw that is likely to be attacked soon. It can be reached over the network without signing in, and you said this faces the internet.';
+        return 'It fixes a vulnerability that is likely to be attacked soon. It can be reached over the network without signing in, and you said this faces the internet.';
       case 'role-active':
-        if (product && !product.server) return 'Attackers are using a flaw this fixes, but only against machines working as: ' + r.name + '. Few ordinary computers do that job. If any of yours do, treat this as Now.';
-        return 'Attackers are using a flaw this fixes, but only against machines working as: ' + r.name + '. You have not ticked that. If any of yours do that job, treat this as Now.';
+        if (product && !product.server) return 'Attackers are using a vulnerability this fixes, but only against machines working as: ' + r.name + '. Few ordinary computers do that job. If any of yours do, treat this as Now.';
+        return 'Attackers are using a vulnerability this fixes, but only against machines working as: ' + r.name + '. You have not ticked that. If any of yours do that job, treat this as Now.';
       case 'public':
-        return 'Details of a flaw this fixes were public before the update came out, which gives attackers a head start.';
+        return 'Details of a vulnerability this fixes were public before the update came out, which gives attackers a head start.';
       case 'likely':
         return update.likely > 1
-          ? 'It fixes ' + update.likely + ' flaws that are more likely than most to be attacked, though none is known to be in use against the way you run it.'
-          : 'It fixes a flaw that is more likely than most to be attacked, though it is not known to be in use yet.';
+          ? 'It fixes ' + update.likely + ' vulnerabilities that are more likely than most to be attacked, though none is known to be in use against the way you run it.'
+          : 'It fixes a vulnerability that is more likely than most to be attacked, though it is not known to be in use yet.';
       case 'critical':
-        return 'It fixes ' + plural(update.critical, 'flaw', 'flaws') + ' Microsoft rates critical. None is known to be under attack.';
+        return 'It fixes ' + plural(update.critical, 'vulnerability', 'vulnerabilities') + ' Microsoft rates critical. None is known to be under attack.';
       default:
         return 'Nothing this fixes is known to be under attack or rated critical. Test it on a few machines, then roll it out.';
     }
@@ -148,7 +148,7 @@
       });
       (d.noFix || []).forEach(function (f) {
         if (f.role && !roles[f.role]) return;
-        out.jobs.push({ auto: true, product: p.name, flaw: f, text: (isActive(f) ? 'Attackers are using' : 'Details are public for') + ' a flaw in ' + p.name + ' and Microsoft lists no update for it in its security feed. Follow Microsoft\u2019s guidance for a temporary fix.', url: f.url });
+        out.jobs.push({ auto: true, product: p.name, flaw: f, text: (isActive(f) ? 'Attackers are using' : 'Details are public for') + ' a vulnerability in ' + p.name + ' and Microsoft lists no update for it in its security feed. Follow Microsoft\u2019s guidance for a temporary fix.', url: f.url });
       });
     });
 
