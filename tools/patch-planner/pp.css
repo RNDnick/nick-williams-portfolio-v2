@@ -74,6 +74,17 @@
 .pp-jobs h3 { font-size: 17px; margin: 0 0 6px; }
 .pp-jobs ul { margin: 0; padding-left: 18px; color: var(--text); font-size: 15px; }
 
+.pp-shell .pp-checks { border: 1px solid var(--week); border-radius: var(--radius-md); background: var(--surface); padding: 16px 18px; margin: 0 0 24px; font-size: 14.5px; }
+.pp-checks h3 { font-size: 17px; margin: 0 0 6px; }
+.pp-checks p { margin: 0 0 8px; }
+.pp-checks > p:last-child { margin: 12px 0 0; }
+.pp-checks details { border-top: 1px solid var(--border); padding: 10px 0; }
+.pp-checks summary { cursor: pointer; color: var(--text); font-weight: 500; }
+.pp-checks summary + p { margin-top: 8px; }
+.pp-checks ul { margin: 0 0 8px; padding-left: 18px; color: var(--text); }
+.pp-checks li { margin-bottom: 4px; overflow-wrap: anywhere; }
+.pp-then { color: var(--text); font-weight: 500; }
+
 .pp-about { max-width: 76ch; margin: 48px auto 0; font-size: 15px; }
 .pp-about h2 { font-size: 20px; margin: 26px 0 10px; }
 .pp-about ul { padding-left: 20px; margin: 0; }
@@ -90,4 +101,5 @@
   .pp-grid { display: block; }
   .pp-item, .pp-shell .pp-jobs { padding: 10px 12px; }
   .pp-item details { display: none; }
+  .pp-group > h3, .pp-group > p { break-after: avoid; }
 }

@@ -89,7 +89,11 @@ function roleOf(title, faqs) {
   return '';
 }
 
+/** CISA's two markers: check for earlier attacks, and known use by ransomware gangs. */
+const kevInfo = (v) => ({ triage: v.forensicTriage === 'Yes', ransom: v.knownRansomwareCampaignUse === 'Known' });
+
 function readFlaw(v, kev, epss) {
+  const info = (kev.get && kev.get(v.CVE)) || {};
   const threats = v.Threats || [];
   const ex = threats.filter((t) => t.Type === 1).map(val).join(';');
   const vec = ((v.CVSSScoreSets || [])[0] || {}).Vector || '';
@@ -100,6 +104,8 @@ function readFlaw(v, kev, epss) {
     title: title.replace(/ Vulnerability$/, ''),
     exploited: /Exploited:Yes/i.test(ex),
     kev: kev.has(v.CVE),
+    triage: !!info.triage,
+    ransom: !!info.ransom,
     public: /Publicly Disclosed:Yes/i.test(ex),
     moreLikely: /Exploitation (More Likely|Detected)/i.test(ex),
     epss: Math.round((epss.get(v.CVE) || 0) * 1000) / 1000,
@@ -343,7 +349,7 @@ async function main() {
   let kev, epss, data;
   try {
     const [list, k, e] = await Promise.all([get(`${MSRC}updates`, 'json'), get(KEV, 'json'), get(EPSS, 'buffer')]);
-    kev = new Set(k.vulnerabilities.map((v) => v.cveID));
+    kev = new Map(k.vulnerabilities.map((v) => [v.cveID, kevInfo(v)]));
     epss = parseEpss(e);
     if (kev.size < 1000) throw new Error('KEV list looks incomplete');
     const pick = pickMonth(list.value, now);
@@ -414,5 +420,5 @@ async function main() {
   console.log(`Patch Planner data: ${data.month}, ${kbs.length} support pages read, ${failed} failed`);
 }
 
-module.exports = { summarise, parseKnownIssues, parseHistory, parseRelease, earlyIds, mergeDocs, pickMonth, secondTuesday, cmpBuild, roleOf, parseEpss };
+module.exports = { kevInfo, summarise, parseKnownIssues, parseHistory, parseRelease, earlyIds, mergeDocs, pickMonth, secondTuesday, cmpBuild, roleOf, parseEpss };
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });

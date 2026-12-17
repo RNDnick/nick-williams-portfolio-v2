@@ -11,5 +11,60 @@
   "jobs": [
     { "text": "Exchange Server: attackers are using a vulnerability in Outlook on the web (CVE-2026-145693). Install the December update, then check that Microsoft's emergency mitigation is also in place, because a permanent fix is not out yet.", "products": ["exchange"], "cve": "CVE-2026-145693", "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145693" },
     { "text": "Entra Connect: after updating, watch for InvalidHardMatch sync errors. The update blocks a risky way of linking accounts, so some links may need fixing by hand.", "products": ["entra"], "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-20961" }
-  ]
+  ],
+  "checks": {
+    "CVE-2026-142748": {
+      "name": ".NET web vulnerability, known as NemesIIS",
+      "signs": [
+        "Scheduled tasks named WinDefUpd or WinDefUpdBoot. Be wary of other new ones too, though Windows has many of its own.",
+        "Programs you don't recognise called iis.exe, iisadmin.exe or dll.exe, or a dllhost.exe outside the Windows folders.",
+        "The web server process (w3wp.exe) starting vbc.exe, PowerShell or command windows. vbc.exe alone can be normal on some sites, but not followed by the others.",
+        "Web pages (.aspx files) you didn't put there.",
+        "Microsoft Defender exclusions you didn't add.",
+        "Web logs showing (X( in the address of a request."
+      ],
+      "then": "If a server was attacked, replace its ASP.NET machine keys as well. Stolen keys still work after the update.",
+      "links": [
+        {
+          "text": "Microsoft's guidance on these attacks",
+          "url": "https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/"
+        }
+      ]
+    },
+    "CVE-2026-105519": {
+      "name": "Web server (IIS) vulnerability",
+      "signs": [
+        "Microsoft says this attack leaves nothing on the disk, so your web server's request logs are the main evidence. Save them first.",
+        "Requests that reached pages which should need a sign-in, especially with (X(, /.. , %2e%2e or WebResource.axd in the address. Unexplained IIS errors or crashes are another sign.",
+        "Microsoft Defender alerts such as \"Possible IIS compromise\" or \"Possible IIS web shell\"."
+      ],
+      "then": "If a server was attacked, replace its ASP.NET machine keys as well. Stolen keys still work after the update.",
+      "links": [
+        {
+          "text": "Microsoft's guidance on these attacks",
+          "url": "https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/"
+        },
+        {
+          "text": "Microsoft's IIS update guidance",
+          "url": "https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519"
+        }
+      ]
+    },
+    "CVE-2026-145693": {
+      "name": "Exchange vulnerability in Outlook on the web",
+      "signs": [
+        "We found no official list of signs. The attack lets someone read and send mail as the person who opened the email, so start with mailboxes.",
+        "Inbox rules or forwarding that nobody set up.",
+        "Sent messages the person doesn't recognise.",
+        "Sign-ins to Outlook on the web from unusual places or times."
+      ],
+      "then": "Also confirm that Microsoft's emergency mitigation is in place.",
+      "links": [
+        {
+          "text": "Microsoft's Exchange team post",
+          "url": "https://techcommunity.microsoft.com/blog/exchange/addressing-the-exchange-server-december-2026-vulnerability-cve-2026-145693/4579588"
+        }
+      ]
+    }
+  }
 }

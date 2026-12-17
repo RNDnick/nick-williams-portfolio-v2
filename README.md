@@ -54,7 +54,8 @@ serve.ps1                   Tiny local web server for previewing
 
 `tools/patch-planner/data.json` is collected automatically. `tools/patch-planner/review.json` is
 kept by hand: after each Patch Tuesday, set `month`, rate each known issue `minor` or `serious`
-(the keys are the issue ids in `data.json`), add any jobs that aren't updates, then set
+(the keys are the issue ids in `data.json`), add any jobs that aren't updates, add `checks` (signs of attack, keyed by CVE, from official guidance
+only) for any vulnerability CISA marks for forensic triage or ransomware use, then set
 `"approved": true`. Until then the page ignores it and treats every known issue as serious.
 
 ## Adding a blog post

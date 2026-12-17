@@ -126,9 +126,21 @@
 
   // choices = { have: { win11: true }, net: { ws2022: true }, roles: { iis: true }, done: { [updateKey]: true } }
   function plan(data, choices, review) {
-    var out = { now: [], week: [], normal: [], done: [], jobs: [], missing: [] };
+    var out = { now: [], week: [], normal: [], done: [], jobs: [], checks: [], missing: [] };
     var have = choices.have || {}, net = choices.net || {}, done = choices.done || {}, roles = effectiveRoles(choices);
     var rev = review && review.month === data.month ? review : null;
+
+    // Was it attacked before you patched? Kept even once an update is done: patching doesn't remove an attacker.
+    function addCheck(f, name, ctxRoles) {
+      if (!isActive(f) || !(f.triage || f.ransom) || (f.role && !ctxRoles[f.role])) return;
+      var c = out.checks.filter(function (x) { return x.cve === f.cve; })[0];
+      if (!c) {
+        var n = (rev && rev.approved && rev.checks && rev.checks[f.cve]) || {};
+        c = { cve: f.cve, title: n.name || f.title, url: f.url, triage: !!f.triage, ransom: !!f.ransom, products: [], signs: n.signs || [], then: n.then || '', links: n.links || [] };
+        out.checks.push(c);
+      }
+      if (c.products.indexOf(name) === -1) c.products.push(name);
+    }
 
     PRODUCTS.forEach(function (p, order) {
       if (!have[p.id]) return;
@@ -138,6 +150,7 @@
       d.updates.forEach(function (u) {
         var ctx = { net: !!(p.net && net[p.id]), roles: p.server ? roles : {} };
         var a = assess(u, ctx);
+        (u.flaws || []).forEach(function (f) { addCheck(f, p.name, ctx.roles); });
         var key = updateKey(u, data.month), line = data.month + '|' + u.id + '|';
         out[done[key] ? 'done' : a.group].push({
           key: key, restart: restartOf(u),
@@ -149,6 +162,7 @@
       });
       (d.noFix || []).forEach(function (f) {
         if (f.role && !roles[f.role]) return;
+        addCheck(f, p.name, roles);
         out.jobs.push({ auto: true, product: p.name, flaw: f, text: (isActive(f) ? 'Attackers are using' : 'Details are public for') + ' a vulnerability in ' + p.name + ' and Microsoft lists no update for it in its security feed. Follow Microsoft\u2019s guidance for a temporary fix.', url: f.url });
       });
     });
@@ -159,6 +173,8 @@
       if (j.cve) out.jobs = out.jobs.filter(function (o) { return !(o.auto && o.flaw.cve === j.cve); });
       out.jobs.push({ auto: false, text: j.text, url: j.url || '' });
     });
+
+    out.checks.sort(function (x, y) { return (y.ransom ? 1 : 0) - (x.ransom ? 1 : 0); });
 
     GROUPS.forEach(function (g) {
       out[g].sort(function (x, y) {

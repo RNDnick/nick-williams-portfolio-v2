@@ -246,3 +246,48 @@ test('updates replaced since Patch Tuesday are listed, but not earlier months or
   assert.deepEqual(r('5143579', '2026-11-10').map((x) => x.kb), ['5135566']); // the November preview is left out
   assert.deepEqual(C.parseHistory('<p>Exchange</p>', '5133456', '2026-12-08').replaces, []);
 });
+
+// ---------- already attacked? ----------
+const hit = (x) => flaw(Object.assign({ cve: 'CVE-7', title: 'Web bug', kev: true, url: 'u7' }, x));
+const attacked = (...flaws) => { const d = withKb('100'); d.products.ws2022.updates[0].flaws = flaws; return d; };
+const checks = (d, choices, rev) => E.plan(d, Object.assign({ have: { ws2022: true } }, choices), rev || null).checks;
+
+test('CISA markers for earlier attacks and ransomware are collected', () => {
+  const kev = new Map([['CVE-0', { triage: true, ransom: false }]]);
+  const doc = { ProductTree: { FullProductName: [{ ProductID: '1', Value: 'Windows Server 2022' }] }, Vulnerability: [{ CVE: 'CVE-0', Title: { Value: 'T' }, Threats: [], Notes: [], ProductStatuses: [], Remediations: [fixFor('5000001')] }] };
+  const f = C.summarise(doc, kev, new Map()).ws2022.updates[0].flaws[0];
+  assert.deepEqual([f.kev, f.triage, f.ransom], [true, true, undefined]);
+  assert.deepEqual(C.kevInfo({ cveID: 'x', forensicTriage: 'Yes', knownRansomwareCampaignUse: 'Known' }), { triage: true, ransom: true });
+  assert.deepEqual(C.kevInfo({ cveID: 'x', forensicTriage: 'No', knownRansomwareCampaignUse: 'Unknown' }), { triage: false, ransom: false });
+});
+test('a check appears when CISA asks for one or ransomware uses it, and not otherwise', () => {
+  assert.equal(checks(attacked(hit({ triage: true })))[0].cve, 'CVE-7');
+  assert.equal(checks(attacked(hit({ ransom: true }))).length, 1);
+  assert.equal(checks(attacked(hit({}))).length, 0);
+});
+test('no check for a server job you have not ticked', () => {
+  const d = attacked(hit({ triage: true, role: 'iis' }));
+  assert.equal(checks(d).length, 0);
+  assert.equal(checks(d, { roles: { iis: true } }).length, 1);
+});
+test('the check stays after the update is marked done, because patching does not remove an attacker', () => {
+  const d = attacked(hit({ triage: true })), key = E.plan(d, { have: { ws2022: true } }, null).now[0].key;
+  const p = E.plan(d, { have: { ws2022: true }, done: { [key]: true } }, null);
+  assert.deepEqual([p.done.length, p.checks.length], [1, 1]);
+});
+test('one vulnerability in two products is one check naming both', () => {
+  const d = attacked(hit({ triage: true }));
+  d.products.sql.updates[0].flaws = [hit({ triage: true })];
+  const c = checks(d, { have: { ws2022: true, sql: true } });
+  assert.deepEqual(c.map((x) => x.products), [['Windows Server 2022', 'SQL Server']]);
+});
+test('an attacked vulnerability with no update still gets a check', () => {
+  const d = data(); d.products.exchange.noFix = [hit({ triage: true })];
+  assert.deepEqual(checks(d, { have: { exchange: true } })[0].products, ['Exchange Server']);
+});
+test('signs come only from an approved review for the same month', () => {
+  const d = attacked(hit({ triage: true })), rev = (x) => Object.assign({ month: '2026-12', approved: true, checks: { 'CVE-7': { name: 'Nick', signs: ['s'], links: [{ text: 'g', url: 'https://g' }] } } }, x);
+  assert.deepEqual(checks(d, {}, rev({}))[0].signs, ['s']);
+  assert.deepEqual(checks(d, {}, rev({ approved: false }))[0].signs, []);
+  assert.deepEqual(checks(d, {}, rev({ month: '2026-11' }))[0].signs, []);
+});

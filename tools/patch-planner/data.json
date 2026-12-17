@@ -1,20 +1,20 @@
 {
  "version": 1,
- "generated": "2026-12-17T01:25:40.477Z",
+ "generated": "2026-12-17T01:39:27.254Z",
  "month": "2026-12",
  "released": "2026-12-08",
  "sources": {
   "msrc": {
-   "checked": "2026-12-17T01:25:40.477Z"
+   "checked": "2026-12-17T01:39:27.254Z"
   },
   "kev": {
-   "checked": "2026-12-17T01:25:40.477Z"
+   "checked": "2026-12-17T01:39:27.254Z"
   },
   "epss": {
-   "checked": "2026-12-17T01:25:40.477Z"
+   "checked": "2026-12-17T01:39:27.254Z"
   },
   "issues": {
-   "checked": "2026-12-17T01:25:40.477Z"
+   "checked": "2026-12-17T01:39:27.254Z"
   }
  },
  "products": {
@@ -183,6 +183,7 @@
        "title": "Microsoft Internet Information Services Remote Code Execution",
        "exploited": true,
        "kev": true,
+       "triage": true,
        "public": true,
        "moreLikely": true,
        "epss": 0.958,
@@ -310,6 +311,8 @@
        "title": ".NET Framework Remote Code Execution",
        "exploited": true,
        "kev": true,
+       "triage": true,
+       "ransom": true,
        "moreLikely": true,
        "epss": 1,
        "remote": true,
@@ -366,6 +369,7 @@
        "title": "Microsoft Internet Information Services Remote Code Execution",
        "exploited": true,
        "kev": true,
+       "triage": true,
        "public": true,
        "moreLikely": true,
        "epss": 0.958,
@@ -441,6 +445,8 @@
        "title": ".NET Framework Remote Code Execution",
        "exploited": true,
        "kev": true,
+       "triage": true,
+       "ransom": true,
        "moreLikely": true,
        "epss": 1,
        "remote": true,
@@ -505,6 +511,7 @@
        "title": "Microsoft Internet Information Services Remote Code Execution",
        "exploited": true,
        "kev": true,
+       "triage": true,
        "public": true,
        "moreLikely": true,
        "epss": 0.958,
@@ -579,6 +586,8 @@
        "title": ".NET Framework Remote Code Execution",
        "exploited": true,
        "kev": true,
+       "triage": true,
+       "ransom": true,
        "moreLikely": true,
        "epss": 1,
        "remote": true,
@@ -643,6 +652,7 @@
        "title": "Microsoft Internet Information Services Remote Code Execution",
        "exploited": true,
        "kev": true,
+       "triage": true,
        "public": true,
        "moreLikely": true,
        "epss": 0.958,
@@ -726,6 +736,8 @@
        "title": ".NET Framework Remote Code Execution",
        "exploited": true,
        "kev": true,
+       "triage": true,
+       "ransom": true,
        "moreLikely": true,
        "epss": 1,
        "remote": true,
@@ -782,6 +794,7 @@
        "title": "Microsoft Internet Information Services Remote Code Execution",
        "exploited": true,
        "kev": true,
+       "triage": true,
        "public": true,
        "moreLikely": true,
        "epss": 0.958,
@@ -857,6 +870,8 @@
        "title": ".NET Framework Remote Code Execution",
        "exploited": true,
        "kev": true,
+       "triage": true,
+       "ransom": true,
        "moreLikely": true,
        "epss": 1,
        "remote": true,
@@ -913,6 +928,7 @@
        "title": "Microsoft Internet Information Services Remote Code Execution",
        "exploited": true,
        "kev": true,
+       "triage": true,
        "public": true,
        "moreLikely": true,
        "epss": 0.958,
@@ -992,6 +1008,8 @@
        "title": ".NET Framework Remote Code Execution",
        "exploited": true,
        "kev": true,
+       "triage": true,
+       "ransom": true,
        "moreLikely": true,
        "epss": 1,
        "remote": true,
@@ -1069,6 +1087,7 @@
      "title": "Microsoft Exchange Server Spoofing",
      "exploited": true,
      "kev": true,
+     "triage": true,
      "moreLikely": true,
      "epss": 0.303,
      "critical": true,

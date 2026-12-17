@@ -278,6 +278,7 @@
       j.appendChild(ul);
       out.appendChild(j);
     }
+    if (p.checks.length) out.appendChild(drawChecks(p.checks));
     E.GROUPS.forEach(function (g) {
       var s = el('section', 'pp-group ' + g);
       s.appendChild(el('h3', '', GROUP_TEXT[g][0]));
@@ -293,6 +294,35 @@
       out.appendChild(ds);
     }
     if (p.missing.length) out.appendChild(el('p', 'pp-none', 'No update listed this month for: ' + p.missing.map(function (x) { return x.name; }).join(', ') + '.'));
+  }
+
+  var CHECK_INTRO = 'Updating doesn’t remove an attacker who is already in. If you can do it quickly, save your logs before you update, because updating can destroy evidence.';
+  var CHECK_END = 'Finding none of these doesn’t prove you are safe. If you do find something, treat it as a break-in: take the machine off the network, don’t wipe it, and get specialist help.';
+  function checkWhy(c) {
+    return (c.ransom ? 'Known to be used in ransomware attacks. ' : '') + (c.triage ? 'CISA tells US government agencies to check for earlier attacks. ' : '') + 'Affects: ' + c.products.join(', ') + '.';
+  }
+  function checkLinks(c) { return c.links.length ? c.links : [{ text: 'Microsoft’s page', url: c.url }]; }
+  var NO_SIGNS = 'We haven’t listed any signs for this one yet. Check the link for guidance.';
+  function drawChecks(list) {
+    var s = el('section', 'pp-checks');
+    s.appendChild(el('h3', '', 'Check if you’ve already been attacked'));
+    s.appendChild(el('p', '', CHECK_INTRO));
+    list.forEach(function (c) {
+      var d = el('details'), ul = el('ul');
+      d.appendChild(el('summary', '', c.title + ' (' + c.cve + ')'));
+      d.appendChild(el('p', '', checkWhy(c)));
+      if (c.signs.length) {
+        c.signs.forEach(function (x) { ul.appendChild(el('li', '', x)); });
+        d.appendChild(ul);
+      } else d.appendChild(el('p', '', NO_SIGNS));
+      if (c.then) d.appendChild(el('p', 'pp-then', c.then));
+      var l = el('p', '', 'Read more: ');
+      checkLinks(c).forEach(function (x, n) { if (n) l.appendChild(document.createTextNode(', ')); l.appendChild(link(x.text, x.url)); });
+      d.appendChild(l);
+      s.appendChild(d);
+    });
+    s.appendChild(el('p', '', CHECK_END));
+    return s;
   }
 
   function progress(p) {
@@ -319,6 +349,16 @@
     if (!$('stale').hidden) L.push($('stale').textContent, '');
     if (p.done.length) L.push(progress(p), '');
     if (p.jobs.length) { L.push('ALSO DO THIS'); p.jobs.forEach(function (j) { L.push('- ' + j.text + (j.url ? ' ' + j.url : '')); }); L.push(''); }
+    if (p.checks.length) {
+      L.push('CHECK IF YOU’VE ALREADY BEEN ATTACKED', CHECK_INTRO);
+      p.checks.forEach(function (c) {
+        L.push('- ' + c.title + ' (' + c.cve + '). ' + checkWhy(c));
+        (c.signs.length ? c.signs : [NO_SIGNS]).forEach(function (x) { L.push('  * ' + x); });
+        if (c.then) L.push('  ' + c.then);
+        checkLinks(c).forEach(function (x) { L.push('  ' + x.text + ': ' + x.url); });
+      });
+      L.push(CHECK_END, '');
+    }
     E.GROUPS.forEach(function (g) {
       if (!p[g].length) return;
       L.push(GROUP_TEXT[g][0].toUpperCase());
@@ -363,6 +403,13 @@
   }
 
   $('refresh').addEventListener('click', function () { refresh(true); });
+  // Folded sections print as headings only, so open the attack signs while printing.
+  var opened = [];
+  window.addEventListener('beforeprint', function () {
+    opened = [].slice.call(document.querySelectorAll('.pp-checks details:not([open])'));
+    opened.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener('afterprint', function () { opened.forEach(function (d) { d.open = false; }); opened = []; });
   $('print').addEventListener('click', function () { window.print(); });
   $('copy').addEventListener('click', function () {
     var ok = function () { say('Copied. Paste it into an email or a ticket.'); }, no = function () { say('This browser blocked copying. Use Print instead.'); };
