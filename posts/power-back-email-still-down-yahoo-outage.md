@@ -53,3 +53,5 @@ If you use any free email service, take the hint and spend ten minutes on it thi
 If you look after systems for other people, ask three questions in January. If our main site lost power now, what order would we bring things back in, and is that written down somewhere we could read with the systems off? When did we last run real work on the backup? And what would our users see on their screens in the meantime?
 
 Electricity coming back is a good moment, but it isn't the finish line. The outage is over when people can do what they came to do.
+
+**A follow-up:** since writing this, I've built a free [Recovery Runbook](../tools/recovery-runbook/) for planning, rehearsing and timing that restart order. There's [a short post about it here](/blog/recovery-runbook-build-log.html).

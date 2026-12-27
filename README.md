@@ -40,6 +40,7 @@ tools/shared/               Stylesheet and script the tool pages share
 tests/hours-planner/        Browser test page for the hours planner's rules and storage (open tests.html; not deployed)
 tests/patch-planner/        Node tests for Patch Planner's rules and collector (node --test tests/patch-planner/patch-planner.test.js; not deployed)
 tests/downtime/             Browser test page for the downtime calculator's sums and storage (open tests.html; not deployed)
+tests/recovery-runbook/     Node tests for the Recovery Runbook's rules and storage (node --test tests/recovery-runbook/recovery-runbook.test.js; not deployed)
 assets/images/screens/      Tool screenshots on the cards
 assets/images/og.png        Social share image (scripts/og.html is its source)
 posts/*.md                  Blog posts

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recovery Runbook — Nick Williams</title>
+<meta name="description" content="Plan the order your systems come back after a power, server or disk failure, check your recovery targets are achievable, rehearse it, and run it against the clock. Works offline and runs in your browser.">
+
+<link rel="canonical" href="https://builtbynick.co.uk/tools/recovery-runbook/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nick Williams">
+<meta property="og:title" content="Recovery Runbook">
+<meta property="og:description" content="Plan the restart order, rehearse it, and run it against the clock when power, a server or a disk fails. Runs in your browser; nothing is sent anywhere.">
+<meta property="og:url" content="https://builtbynick.co.uk/tools/recovery-runbook/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Recovery Runbook">
+<meta name="twitter:description" content="Plan the restart order, rehearse it, and run it against the clock when power, a server or a disk fails. Runs in your browser; nothing is sent anywhere.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="rr.css">
+<link rel="icon" type="image/svg+xml" href="../../assets/icons/favicon.svg">
+  <script data-goatcounter="https://builtbynick.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<header class="tool-topbar no-print">
+  <div class="wrap tool-topbar-inner">
+    <a href="../../" class="brand">Nick Williams</a>
+    <span class="pill tool-live-pill"><span class="dot"></span>Stored only in this browser — nothing is sent anywhere</span>
+    <a class="btn btn-primary btn-small" href="../../#work">More tools →</a>
+  </div>
+</header>
+
+<main class="wrap rr-shell">
+
+  <div class="rr-intro no-print">
+    <a href="../../#work" class="back-link">← Back to the portfolio</a>
+    <span class="eyebrow">Recovery Runbook</span>
+    <h1>Know the way back before you need it</h1>
+    <p class="lede">Set out what depends on what, and get the order to bring systems back after a power, server or disk failure. See whether your recovery targets are achievable, rehearse them, then run the real thing against the clock.</p>
+  </div>
+
+  <p class="rr-error no-print" id="save-error" role="alert" hidden>This browser would not save your changes (site storage may be blocked or full). Use Back up to keep a copy before you close the page.</p>
+  <p class="rr-note no-print" id="mode-note" hidden></p>
+
+  <nav class="rr-tabs no-print" id="tabs" aria-label="Runbook sections"></nav>
+  <p class="rr-status no-print" id="status" role="status"></p>
+  <div id="view" class="no-print"></div>
+
+  <section class="rr-about no-print">
+    <h2>What this does, and what it can't</h2>
+    <ul>
+      <li><strong>The order.</strong> It comes only from what you say each system needs. A system can start once everything it needs has been proved working. Systems in the same step can be restored side by side.</li>
+      <li><strong>The times.</strong> The shortest time assumes recovery starts straight away and there are enough people to work side by side. With one person it is every system added together. A real recovery usually falls between the two, or beyond them if something surprises you.</li>
+      <li><strong>Every time is yours.</strong> Restore times are your estimates until you rehearse. After a rehearsal, you can put the measured times into the plan.</li>
+      <li><strong>Proved, not just restored.</strong> A server being on doesn't mean people can work. Each system has a check from the user's side, and the clock stops when that passes.</li>
+      <li><strong>General guidance only.</strong> Follow your supplier's instructions for your own kit. The gaps list shows what's missing from the plan; an empty list isn't a guarantee.</li>
+      <li><strong>Keep a copy off the systems it recovers.</strong> Print the pack, and save the emergency copy to a laptop or USB stick. It is one file that opens with no internet connection.</li>
+      <li><strong>Your data.</strong> Everything lives in this browser only, with no accounts and no server, so two people can't share a live run. Clearing your browser data removes it: use Back up. Never enter passwords; record where they are kept instead.</li>
+    </ul>
+  </section>
+
+  <div id="print" class="rr-print" aria-hidden="true"></div>
+</main>
+
+<footer class="site-footer no-print">
+  <div class="wrap">
+    <p class="copyright">© <span id="year">2026</span> Nick Williams. Built with Claude Code. A planning aid: follow your supplier's instructions.</p>
+    <ul class="footer-links">
+      <li><a href="https://www.linkedin.com/in/nick-williams-2835b914">LinkedIn</a></li>
+      <li><a href="https://github.com/RNDnick">GitHub</a></li>
+      <li><a href="mailto:nick@builtbynick.co.uk">Email</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../shared/main.js"></script>
+<script src="rr-engine.js"></script>
+<script src="rr-store.js"></script>
+<script src="rr.js"></script>
+</body>
+</html>
