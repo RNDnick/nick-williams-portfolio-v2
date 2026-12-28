@@ -96,7 +96,7 @@ export function render(host, p) {
     <div class="toolbar">
       <div class="seg" role="group" aria-label="Report type">${KINDS.map(([k, l]) => `<button data-kind="${k}" class="${state.kind === k ? "on" : ""}">${esc(l)}</button>`).join("")}</div>
       <div class="filters">
-        ${state.kind === "highlight" ? `<select data-period aria-label="Reporting period">${[7, 14, 28].map((d) => `<option value="${d}"${state.period === d ? " selected" : ""}>Last ${d} days</option>`).join("")}</select>` : `<select data-stage aria-label="Stage">${p.stages.map((s) => `<option value="${s.id}"${state.stageId === s.id ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select>`}
+        ${state.kind === "highlight" ? `<select data-period aria-label="Reporting period">${[7, 14, 28].map((d) => `<option value="${d}"${state.period === d ? " selected" : ""}>Last ${d} days</option>`).join("")}</select>` : `<select data-stage aria-label="Stage">${p.stages.map((s) => `<option value="${esc(s.id)}"${state.stageId === s.id ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select>`}
         <button class="btn btn-ghost btn-sm" data-copy>${icon("copy")}Copy text</button>
         <button class="btn btn-primary btn-sm" data-print>${icon("print")}Print / save PDF</button>
       </div>

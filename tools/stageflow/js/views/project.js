@@ -58,7 +58,7 @@ export function render(host, id, tab) {
       <div class="proj-rag">${rag(m.overall)}</div>
     </header>
     <nav class="tabs" aria-label="Project sections">
-      ${tabs.map((t) => `<a class="tab${t === active ? " active" : ""}" href="#/p/${p.id}/${t}"${t === active ? ' aria-current="page"' : ""}>${esc(TABS[t].label)}</a>`).join("")}
+      ${tabs.map((t) => `<a class="tab${t === active ? " active" : ""}" href="#/p/${esc(p.id)}/${t}"${t === active ? ' aria-current="page"' : ""}>${esc(TABS[t].label)}</a>`).join("")}
     </nav>
     <section class="tab-body" id="tab-body"></section>`;
   TABS[active].mod.render(root.querySelector("#tab-body"), p);

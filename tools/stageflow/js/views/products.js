@@ -42,7 +42,7 @@ export function render(host, p) {
     ${groups.length ? groups.map(([name, items]) => `
       <section class="prod-group"><h3 class="group-title">${esc(name)}</h3>
         <div class="prod-grid">${items.map((x) => `
-          <article class="card prod" tabindex="0" data-edit="${x.id}">
+          <article class="card prod" tabindex="0" data-edit="${esc(x.id)}">
             <header><h4>${esc(x.title)}</h4>${chip(label(PRODUCT_STATUS, x.status), TONE[x.status])}</header>
             ${x.purpose ? `<p class="muted">${esc(x.purpose)}</p>` : ""}
             ${x.criteria ? `<p class="prod-crit"><b>Quality criteria:</b> ${esc(x.criteria)}</p>` : ""}

@@ -24,7 +24,7 @@ function taskCard(t, p) {
   const stage = p.stages.find((s) => s.id === t.stageId);
   const subs = t.subtasks.length ? `${t.subtasks.filter((x) => x.done).length}/${t.subtasks.length}` : "";
   return `
-    <article class="task prio-${t.priority}" tabindex="0" draggable="true" data-task="${t.id}">
+    <article class="task prio-${esc(t.priority)}" tabindex="0" draggable="true" data-task="${esc(t.id)}">
       <div class="task-title">${esc(t.title)}</div>
       <div class="task-meta">
         ${chip(label(PRIORITY, t.priority).replace(" (this time)", ""), t.priority === "must" ? "accent" : "neutral")}
@@ -57,8 +57,8 @@ function listView(tasks, p) {
       <header class="lg-head"><h3>${esc(name)}</h3><span class="muted">${done}/${items.length} done</span></header>
       <ul class="lg-items">${items.map((t) => `
         <li class="${t.status === "done" ? "is-done" : ""}">
-          <button class="check ${t.status === "done" ? "on" : ""}" data-toggle="${t.id}" aria-pressed="${t.status === "done"}" aria-label="Mark ${esc(t.title)} ${t.status === "done" ? "not done" : "done"}">${t.status === "done" ? icon("check") : ""}</button>
-          <button class="lg-title" data-task="${t.id}">${esc(t.title)}</button>
+          <button class="check ${t.status === "done" ? "on" : ""}" data-toggle="${esc(t.id)}" aria-pressed="${t.status === "done"}" aria-label="Mark ${esc(t.title)} ${t.status === "done" ? "not done" : "done"}">${t.status === "done" ? icon("check") : ""}</button>
+          <button class="lg-title" data-task="${esc(t.id)}">${esc(t.title)}</button>
           <span class="lg-meta">${t.status !== "done" && t.status !== "backlog" ? chip(label(TASK_STATUS, t.status), t.status === "doing" ? "accent" : "neutral") : ""}${chip(label(PRIORITY, t.priority).replace(" (this time)", ""))}${t.subtasks.length ? `<span class="due">${icon("check")}${t.subtasks.filter((x) => x.done).length}/${t.subtasks.length}</span>` : ""}</span>
         </li>`).join("")}</ul>
     </section>`;
@@ -115,7 +115,7 @@ export function render(host, p) {
         <button data-mode="list" class="${view.mode === "list" ? "on" : ""}">${icon("list")}By category</button>
       </div>
       <div class="filters">
-        ${prince2 ? `<select data-filter="stage" aria-label="Filter by stage"><option value="all">All stages</option><option value="none"${view.stage === "none" ? " selected" : ""}>Unassigned</option>${p.stages.map((s) => `<option value="${s.id}"${view.stage === s.id ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select>` : ""}
+        ${prince2 ? `<select data-filter="stage" aria-label="Filter by stage"><option value="all">All stages</option><option value="none"${view.stage === "none" ? " selected" : ""}>Unassigned</option>${p.stages.map((s) => `<option value="${esc(s.id)}"${view.stage === s.id ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select>` : ""}
         ${cats.length ? `<select data-filter="cat" aria-label="Filter by category"><option value="all">All categories</option>${cats.map((c) => `<option${view.cat === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>` : ""}
         <button class="btn btn-ghost btn-sm" data-new>${icon("plus")}Detailed task</button>
       </div>

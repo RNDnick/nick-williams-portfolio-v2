@@ -20,7 +20,7 @@ function timeline(p) {
       <div class="g-axis"><span>${esc(fmtDate(lo, true))}</span><span>${esc(fmtDate(hi, true))}</span></div>
       <div class="g-rows">
         ${today >= lo && today <= hi ? `<div class="g-today" style="left:${pos(today)}%"><span>Today</span></div>` : ""}
-        ${dated.map((s) => `<div class="g-row"><div class="g-bar ${s.status}" style="left:${pos(s.start)}%;width:${Math.max(1.5, pos(s.end) - pos(s.start))}%" title="${esc(s.name)}: ${esc(fmtDate(s.start))} to ${esc(fmtDate(s.end))}"><span>${esc(s.name)}</span></div></div>`).join("")}
+        ${dated.map((s) => `<div class="g-row"><div class="g-bar ${esc(s.status)}" style="left:${pos(s.start)}%;width:${Math.max(1.5, pos(s.end) - pos(s.start))}%" title="${esc(s.name)}: ${esc(fmtDate(s.start))} to ${esc(fmtDate(s.end))}"><span>${esc(s.name)}</span></div></div>`).join("")}
       </div>
     </div>`;
 }
@@ -32,7 +32,7 @@ function stageCard(s, i, p) {
   const checks = STAGE_CHECKS.filter(([k]) => s.checks?.[k]).length;
   const variance = (Number(s.actual) || 0) - (Number(s.budget) || 0);
   return `
-    <article class="card stage ${s.status}">
+    <article class="card stage ${esc(s.status)}">
       <header class="stage-head">
         <div><span class="stage-no">Stage ${i + 1}</span><h3>${esc(s.name)}</h3></div>
         ${chip(label(STAGE_STATUS, s.status), s.status === "active" ? "accent" : s.status === "done" ? "green" : "neutral")}
@@ -47,16 +47,16 @@ function stageCard(s, i, p) {
       ${tasks.length ? progressBar(pct) : ""}
       <details class="checks">
         <summary>Stage boundary checklist <span class="muted">${checks}/${STAGE_CHECKS.length}</span></summary>
-        <ul>${STAGE_CHECKS.map(([k, l]) => `<li><label><input type="checkbox" data-check="${s.id}:${k}"${s.checks?.[k] ? " checked" : ""}> ${esc(l)}</label></li>`).join("")}</ul>
+        <ul>${STAGE_CHECKS.map(([k, l]) => `<li><label><input type="checkbox" data-check="${esc(s.id)}:${k}"${s.checks?.[k] ? " checked" : ""}> ${esc(l)}</label></li>`).join("")}</ul>
       </details>
       <footer class="stage-foot">
-        ${s.status === "planned" ? `<button class="btn btn-ghost btn-sm" data-set="${s.id}:active">Start stage</button>` : ""}
-        ${s.status === "active" ? `<button class="btn btn-ghost btn-sm" data-set="${s.id}:done">${icon("check")}Complete stage</button>` : ""}
-        ${s.status === "done" ? `<button class="btn btn-ghost btn-sm" data-set="${s.id}:active">Reopen</button>` : ""}
+        ${s.status === "planned" ? `<button class="btn btn-ghost btn-sm" data-set="${esc(s.id)}:active">Start stage</button>` : ""}
+        ${s.status === "active" ? `<button class="btn btn-ghost btn-sm" data-set="${esc(s.id)}:done">${icon("check")}Complete stage</button>` : ""}
+        ${s.status === "done" ? `<button class="btn btn-ghost btn-sm" data-set="${esc(s.id)}:active">Reopen</button>` : ""}
         <span class="spacer"></span>
-        <button class="icon-btn" data-move="${s.id}:-1" aria-label="Move earlier"${i === 0 ? " disabled" : ""}>${icon("back")}</button>
-        <button class="icon-btn" data-move="${s.id}:1" aria-label="Move later"${i === p.stages.length - 1 ? " disabled" : ""}>${icon("chevron")}</button>
-        <button class="btn btn-ghost btn-sm" data-edit="${s.id}">${icon("edit")}Edit</button>
+        <button class="icon-btn" data-move="${esc(s.id)}:-1" aria-label="Move earlier"${i === 0 ? " disabled" : ""}>${icon("back")}</button>
+        <button class="icon-btn" data-move="${esc(s.id)}:1" aria-label="Move later"${i === p.stages.length - 1 ? " disabled" : ""}>${icon("chevron")}</button>
+        <button class="btn btn-ghost btn-sm" data-edit="${esc(s.id)}">${icon("edit")}Edit</button>
       </footer>
     </article>`;
 }

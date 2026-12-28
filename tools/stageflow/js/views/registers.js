@@ -51,11 +51,11 @@ export const risks = {
       <div class="cols cols-heat">
         ${heatmap(p)}
         <div class="rows">${list.map((r) => `
-          <article class="card row-card${r.status === "closed" ? " is-closed" : ""}" tabindex="0" data-edit="${r.id}">
+          <article class="card row-card${r.status === "closed" ? " is-closed" : ""}" tabindex="0" data-edit="${esc(r.id)}">
             <div class="row-main"><h4>${esc(r.title)}</h4>${r.description ? `<p class="muted">${esc(r.description)}</p>` : ""}
               <p class="row-meta">${chip(label(RISK_RESPONSE, r.response))}${r.owner ? `<span class="muted">Owner: ${esc(r.owner)}</span>` : ""}</p>
               ${r.mitigation ? `<p class="row-note"><b>Action:</b> ${esc(r.mitigation)}</p>` : ""}</div>
-            <div class="score ${riskTone(riskScore(r))}"><b>${riskScore(r)}</b><small>${r.probability}×${r.impact}</small></div>
+            <div class="score ${riskTone(riskScore(r))}"><b>${riskScore(r)}</b><small>${esc(r.probability)}×${esc(r.impact)}</small></div>
           </article>`).join("") || emptyState("No risks logged", "Add anything that could stop the project hitting its objectives.")}</div>
       </div>`;
     register(host, p, "risks", (existing) => openForm({
@@ -85,7 +85,7 @@ export const issues = {
     host.innerHTML = `
       <div class="toolbar"><p class="muted">${p.issues.filter((i) => OPEN_ISSUE.includes(i.status)).length} open of ${p.issues.length}</p><button class="btn btn-primary btn-sm" data-new>${icon("plus")}Raise issue / change</button></div>
       <div class="rows">${list.map((i) => `
-        <article class="card row-card${OPEN_ISSUE.includes(i.status) ? "" : " is-closed"}" tabindex="0" data-edit="${i.id}">
+        <article class="card row-card${OPEN_ISSUE.includes(i.status) ? "" : " is-closed"}" tabindex="0" data-edit="${esc(i.id)}">
           <div class="row-main"><h4>${esc(i.title)}</h4>${i.description ? `<p class="muted">${esc(i.description)}</p>` : ""}
             <p class="row-meta">${chip(label(ISSUE_TYPE, i.type), i.type === "change" ? "accent" : "neutral")}${chip(label(ISSUE_PRIORITY, i.priority), tone[i.priority])}${chip(label(ISSUE_STATUS, i.status))}<span class="muted">${i.owner ? `Owner: ${esc(i.owner)} · ` : ""}Raised ${esc(fmtDate(i.raised))}</span></p>
             ${i.decision ? `<p class="row-note"><b>Decision:</b> ${esc(i.decision)}</p>` : ""}</div>
@@ -116,7 +116,7 @@ export const lessons = {
     host.innerHTML = `
       <div class="toolbar"><p class="muted">${p.lessons.length} lesson${p.lessons.length === 1 ? "" : "s"} captured</p><button class="btn btn-primary btn-sm" data-new>${icon("plus")}Add lesson</button></div>
       <div class="rows">${list.map((l) => `
-        <article class="card row-card" tabindex="0" data-edit="${l.id}">
+        <article class="card row-card" tabindex="0" data-edit="${esc(l.id)}">
           <div class="row-main"><p class="row-meta">${chip(label(LESSON_CATEGORY, l.category))}<span class="muted">${esc(fmtDate(l.date, true))}</span></p>
             <h4>${esc(l.text)}</h4>${l.recommendation ? `<p class="row-note"><b>Recommendation:</b> ${esc(l.recommendation)}</p>` : ""}</div>
         </article>`).join("") || emptyState("No lessons yet", "Write them down as you learn them. They're gold at the end of a stage, and for the next project.")}</div>`;
@@ -141,7 +141,7 @@ export const log = {
     const list = p.log.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
     host.innerHTML = `
       <form class="quick-add" data-quick><input name="text" placeholder="Note something and press Enter" aria-label="New log entry" autocomplete="off"><button class="btn btn-primary" type="submit">${icon("plus")}Add</button></form>
-      <ul class="log-list">${list.map((g) => `<li><time>${esc(fmtDate(g.date, true))}</time><span>${esc(g.text)}</span><button class="icon-btn" data-del="${g.id}" aria-label="Delete entry">${icon("x")}</button></li>`).join("") || `<li class="muted">Nothing logged yet.</li>`}</ul>`;
+      <ul class="log-list">${list.map((g) => `<li><time>${esc(fmtDate(g.date, true))}</time><span>${esc(g.text)}</span><button class="icon-btn" data-del="${esc(g.id)}" aria-label="Delete entry">${icon("x")}</button></li>`).join("") || `<li class="muted">Nothing logged yet.</li>`}</ul>`;
     host.addEventListener("submit", (e) => {
       e.preventDefault();
       const text = e.target.elements.text.value.trim();

@@ -45,7 +45,7 @@ function prince2View(p) {
     <div class="tile"><div class="tile-top"><span>${esc(name)}</span>${rag(r, "")}</div><b>${esc(metric)}</b><small>${esc(sub)}</small></div>`;
 
   const stepper = p.stages.map((s, i) => `
-    <li class="step ${s.status}"><span class="dot">${s.status === "done" ? icon("check") : i + 1}</span><span class="step-name">${esc(s.name)}</span><small>${esc(s.start ? fmtDate(s.start) : "")}</small></li>`).join("");
+    <li class="step ${esc(s.status)}"><span class="dot">${s.status === "done" ? icon("check") : i + 1}</span><span class="step-name">${esc(s.name)}</span><small>${esc(s.start ? fmtDate(s.start) : "")}</small></li>`).join("");
 
   const top = m.risks.slice().sort((a, b) => riskScore(b) - riskScore(a)).slice(0, 3);
   const actions = nextActions(p);
@@ -53,7 +53,7 @@ function prince2View(p) {
   return `
     <div class="tiles">
       ${tile("Time", m.time, m.overdue.length ? `${m.overdue.length} overdue` : "On schedule", daysLeft === null ? "No end date" : daysLeft >= 0 ? `${daysLeft} days to target end` : `${-daysLeft} days past target end`)}
-      ${tile("Cost", m.cost, budget ? `${money(actual)} of ${money(budget)}` : "No budget set", m.overspendPct > 0 ? `${m.overspendPct.toFixed(1)}% over (tolerance ${p.tolerance.costPct}%)` : "Within budget")}
+      ${tile("Cost", m.cost, budget ? `${money(actual)} of ${money(budget)}` : "No budget set", m.overspendPct > 0 ? `${m.overspendPct.toFixed(1)}% over (tolerance ${esc(p.tolerance.costPct)}%)` : "Within budget")}
       ${tile("Scope", m.scope, m.pendingChanges.length ? `${m.pendingChanges.length} change${m.pendingChanges.length > 1 ? "s" : ""} pending` : "Baseline unchanged", p.tolerance.scope || "")}
       ${tile("Risk", m.risk, `${m.risks.length} open`, m.topRisk ? `Highest score ${m.topRisk}` : "None open")}
       ${tile("Issues", m.issue, `${m.issues.length} open`, m.serious.length ? `${m.serious.length} high priority` : "None serious")}
@@ -98,7 +98,7 @@ function prince2View(p) {
         <dt>Project manager</dt><dd>${esc(p.manager || "—")}</dd>
         <dt>Sponsor / Executive</dt><dd>${esc(p.sponsor || "—")}</dd>
         <dt>Dates</dt><dd>${esc(fmtDate(p.start, true))} to ${esc(fmtDate(p.end, true))}</dd>
-        <dt>Tolerances</dt><dd>Time ±${p.tolerance.timeDays} days · Cost +${p.tolerance.costPct}% · Scope: ${esc(p.tolerance.scope || "—")}</dd>
+        <dt>Tolerances</dt><dd>Time ±${esc(p.tolerance.timeDays)} days · Cost +${esc(p.tolerance.costPct)}% · Scope: ${esc(p.tolerance.scope || "—")}</dd>
       </dl>
     </div>`;
 }

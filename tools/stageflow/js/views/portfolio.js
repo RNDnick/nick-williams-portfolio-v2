@@ -15,7 +15,7 @@ function card(p) {
   const prince2 = p.type === "prince2";
   const line = prince2 && stage ? `Stage ${stageNo} of ${p.stages.length}: ${stage.name}` : `${m.done} of ${m.total} done`;
   return `
-    <a class="card project-card" href="#/p/${p.id}">
+    <a class="card project-card" href="#/p/${esc(p.id)}">
       <div class="pc-top">
         <div class="pc-chips">${chip(prince2 ? "PRINCE2-style" : "Backlog", prince2 ? "accent" : "neutral")}${p.example ? chip("Example") : ""}</div>
         ${rag(m.overall)}
